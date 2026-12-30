@@ -14,10 +14,10 @@ return new class extends Migration {
             $table->unsignedBigInteger('uraian_id');
             $table->timestamps();
 
-            $table->foreign('kegiatan_id')->references('id_kegiatan')->on('kegiatans')->onDelete('cascade');
-            $table->foreign('output_id')->references('id_output')->on('outputs')->onDelete('cascade');
-            $table->foreign('akun_id')->references('id_akun')->on('akuns')->onDelete('cascade');
-            $table->foreign('uraian_id')->references('id_uraian')->on('uraians')->onDelete('cascade');
+            $table->foreign('kegiatan_id')->references('id_kegiatan')->on('kegiatan')->onDelete('cascade');
+            $table->foreign('output_id')->references('id_output')->on('output')->onDelete('cascade');
+            $table->foreign('akun_id')->references('id_akun')->on('akun')->onDelete('cascade');
+            $table->foreign('uraian_id')->references('id_uraian')->on('uraian')->onDelete('cascade');
             $table->unique(['kegiatan_id','output_id','akun_id', 'uraian_id']);
         });
     }

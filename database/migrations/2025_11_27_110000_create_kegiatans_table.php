@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     public function up(): void {
-        Schema::create('kegiatans', function (Blueprint $table) {
+        Schema::create('kegiatan', function (Blueprint $table) {
             $table->bigIncrements('id_kegiatan');
             $table->string('kode');
             $table->timestamps();
@@ -14,6 +14,6 @@ return new class extends Migration {
     }
 
     public function down(): void {
-        Schema::dropIfExists('kegiatans');
+        Schema::dropIfExists('kegiatan');
     }
 };

@@ -413,8 +413,8 @@ class RencanaKegiatanController extends Controller
     {
         $outputMap = [];
         $pivotRows = DB::table('kegiatan_output')
-            ->join('outputs', 'kegiatan_output.output_id', '=', 'outputs.id_output')
-            ->join('kegiatans', 'kegiatan_output.kegiatan_id', '=', 'kegiatans.id_kegiatan')
+            ->join('output', 'kegiatan_output.output_id', '=', 'output.id_output')
+            ->join('kegiatan', 'kegiatan_output.kegiatan_id', '=', 'kegiatan.id_kegiatan')
             ->select('outputs.kode as output_kode', 'kegiatans.kode as kegiatan_kode', 'kegiatan_output.akun_id', 'kegiatan_output.uraian_id')
             ->get();
 

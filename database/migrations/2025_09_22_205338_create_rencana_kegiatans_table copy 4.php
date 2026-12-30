@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     public function up(): void {
-        Schema::create('rencana_kegiatans', function (Blueprint $table) {
+        Schema::create('rencana_kegiatan', function (Blueprint $table) {
             $table->bigIncrements('id_rencana');
             $table->string('kegiatan');
             $table->string('komponen')->nullable();
@@ -30,12 +30,12 @@ return new class extends Migration {
             $table->bigInteger('nov')->default(0);
             $table->bigInteger('des')->default(0);
             $table->timestamps();
-            $table->foreign('akun_id')->references('id_akun')->on('akuns')->onDelete('cascade');
-            $table->foreign('uraian_id')->references('id_uraian')->on('uraians')->onDelete('cascade');
+            $table->foreign('akun_id')->references('id_akun')->on('akun')->onDelete('cascade');
+            $table->foreign('uraian_id')->references('id_uraian')->on('uraian')->onDelete('cascade');
         });
     }
 
     public function down(): void {
-        Schema::dropIfExists('rencana_kegiatans');
+        Schema::dropIfExists('rencana_kegiatan');
     }
 };

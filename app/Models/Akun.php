@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Akun extends Model
 {
     use HasFactory;
+    protected $table = 'akun';
     protected $primaryKey = 'id_akun';
     protected $fillable = ['kode', 'nama'];
 }

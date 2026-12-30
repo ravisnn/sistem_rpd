@@ -9,6 +9,7 @@ class Kegiatan extends Model
 {
     use HasFactory;
 
+    protected $table = 'kegiatan';
     protected $primaryKey = 'id_kegiatan';
     public $incrementing = true;
     protected $keyType = 'int';

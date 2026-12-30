@@ -9,6 +9,7 @@ class Output extends Model
 {
     use HasFactory;
 
+    protected $table = 'output';
     protected $primaryKey = 'id_output';
     public $incrementing = true;
     protected $keyType = 'int';

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     public function up() {
-        Schema::create('ikpa_targets', function (Blueprint $table) {
+        Schema::create('ikpa_target', function (Blueprint $table) {
             $table->bigIncrements('id_ikpa_target');
             $table->string('jenis_belanja');
             $table->unsignedTinyInteger('triwulan');
@@ -24,6 +24,6 @@ return new class extends Migration {
     }
 
     public function down() {
-        Schema::dropIfExists('ikpa_targets');
+        Schema::dropIfExists('ikpa_target');
     }
 };

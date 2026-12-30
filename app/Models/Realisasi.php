@@ -10,6 +10,7 @@ use Spatie\Activitylog\LogOptions;
 class Realisasi extends Model
 {
     use HasFactory, LogsActivity;
+    protected $table = 'realisasi';
     protected $primaryKey = 'id_realisasi';
     protected $fillable = [
         'kegiatan',

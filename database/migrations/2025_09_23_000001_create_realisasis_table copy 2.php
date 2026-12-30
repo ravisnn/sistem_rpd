@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('realisasis', function (Blueprint $table) {
+        Schema::create('realisasi', function (Blueprint $table) {
             $table->bigIncrements('id_realisasi');
             $table->string('kegiatan');
             $table->string('komponen')->nullable();
@@ -31,8 +31,8 @@ return new class extends Migration {
             $table->bigInteger('nov')->default(0);
             $table->bigInteger('des')->default(0);
             $table->timestamps();
-            $table->foreign('akun_id')->references('id_akun')->on('akuns');
-            $table->foreign('uraian_id')->references('id_uraian')->on('uraians');
+            $table->foreign('akun_id')->references('id_akun')->on('akun');
+            $table->foreign('uraian_id')->references('id_uraian')->on('uraian');
 
             // Tambahkan UNIQUE KEY
             $table->unique(['output', 'akun_id', 'uraian_id', 'uraians']);
@@ -40,6 +40,6 @@ return new class extends Migration {
     }
     public function down(): void
     {
-        Schema::dropIfExists('realisasis');
+        Schema::dropIfExists('realisasi');
     }
 };
