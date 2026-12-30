@@ -34,14 +34,14 @@ class DatabaseSeeder extends Seeder
             \App\Models\User::updateOrCreate([
                 'username' => 'admin'
             ], [
-                'name' => 'admin',
+                'name' => 'Admin',
                 'password' => bcrypt('admin123'),
                 'role' => 'admin',
             ]);
             \App\Models\User::updateOrCreate([
                 'username' => 'user'
             ], [
-                'name' => 'user',
+                'name' => 'User',
                 'password' => bcrypt('user123'),
                 'role' => 'user',
             ]);
