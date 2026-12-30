@@ -61,6 +61,63 @@ php artisan serve
 
 Aplikasi tersedia di `http://127.0.0.1:8000`.
 
+### Jika `composer install` gagal karena versi PHP tidak cocok
+
+Jika saat menjalankan `composer install` muncul error seperti ini:
+
+```text
+Your lock file does not contain a compatible set of packages. Please run composer update.
+
+  Problem 1
+    - nette/schema is locked to version v1.3.2 and an update of this package was not requested.
+    - nette/schema v1.3.2 requires php 8.1 - 8.4 -> your php version (8.5.12) does not satisfy that requirement.
+```
+
+Artinya versi PHP yang aktif di komputer Anda tidak cocok dengan paket yang tercatat di `composer.lock`. Contoh di atas: PHP yang aktif adalah 8.5.12, tetapi beberapa paket di lock file hanya mendukung sampai PHP 8.4.
+
+Pilih salah satu cara berikut:
+
+#### Opsi 1 (disarankan): Gunakan PHP 8.2, 8.3, atau 8.4
+
+Proyek ini membutuhkan PHP **8.2+** (`composer.json`: `^8.2`), tetapi lock file saat ini paling aman dijalankan dengan PHP 8.2–8.4.
+
+1. Cek versi PHP yang aktif:
+   ```bash
+   php -v
+   ```
+2. Pastikan path PHP yang dipakai terminal menunjuk ke PHP 8.2/8.3/8.4.
+   - **Laragon:** pilih versi PHP dari menu Laragon, lalu buka terminal baru.
+   - **XAMPP:** pastikan `php.exe` di folder XAMPP yang versinya sesuai berada di `PATH`.
+   - **Windows (manual):** cek lokasi PHP aktif dengan:
+     ```powershell
+     where.exe php
+     ```
+     Lalu sesuaikan `PATH` agar menunjuk ke instalasi PHP yang benar.
+3. Setelah versi PHP sesuai, jalankan ulang:
+   ```bash
+   composer install
+   ```
+
+#### Opsi 2: Tetap pakai PHP 8.5, lalu perbarui dependency
+
+Jika Anda memang ingin memakai PHP 8.5, perbarui paket agar versinya kompatibel dengan PHP tersebut:
+
+```bash
+composer update
+```
+
+Catatan:
+- Perintah ini akan memperbarui `composer.lock` (dan bisa mengubah versi beberapa dependency).
+- Setelah selesai, jalankan pengecekan aplikasi:
+  ```bash
+  php artisan test
+  ```
+- Jika Anda bekerja dalam tim, commit perubahan `composer.lock` agar environment lain memakai versi dependency yang sama.
+
+#### Yang sebaiknya tidak dilakukan
+
+- Jangan pakai `composer install --ignore-platform-req=php` sebagai solusi utama. Perintah ini bisa memaksa instalasi, tetapi paket yang terpasang bisa tidak kompatibel saat aplikasi dijalankan.
+
 ### Mode pengembangan
 
 ```bash
