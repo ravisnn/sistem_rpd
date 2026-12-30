@@ -61,9 +61,9 @@ php artisan serve
 
 Aplikasi tersedia di `http://127.0.0.1:8000`.
 
-### Jika `composer install` gagal karena versi PHP tidak cocok
+**Jika `composer install` gagal karena versi PHP tidak cocok**
 
-Jika saat menjalankan `composer install` muncul error seperti ini:
+Contoh error:
 
 ```text
 Your lock file does not contain a compatible set of packages. Please run composer update.
@@ -71,52 +71,50 @@ Your lock file does not contain a compatible set of packages. Please run compose
   Problem 1
     - nette/schema is locked to version v1.3.2 and an update of this package was not requested.
     - nette/schema v1.3.2 requires php 8.1 - 8.4 -> your php version (8.5.12) does not satisfy that requirement.
+  Problem 2
+    - sabberworm/php-css-parser is locked to version v8.9.0 and an update of this package was not requested.
+    - sabberworm/php-css-parser v8.9.0 requires php ^5.6.20 || ^7.0.0 || ~8.0.0 || ~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0 -> your php version (8.5.12) does not satisfy that requirement.
 ```
 
-Artinya versi PHP yang aktif di komputer Anda tidak cocok dengan paket yang tercatat di `composer.lock`. Contoh di atas: PHP yang aktif adalah 8.5.12, tetapi beberapa paket di lock file hanya mendukung sampai PHP 8.4.
+Penyebab: versi PHP aktif tidak cocok dengan paket di `composer.lock`. Pada contoh di atas, PHP aktif adalah 8.5.12, sedangkan beberapa paket di lock file hanya mendukung sampai PHP 8.4.
 
-Pilih salah satu cara berikut:
+Langkah penanganan:
 
-#### Opsi 1 (disarankan): Gunakan PHP 8.2, 8.3, atau 8.4
-
-Proyek ini membutuhkan PHP **8.2+** (`composer.json`: `^8.2`), tetapi lock file saat ini paling aman dijalankan dengan PHP 8.2–8.4.
-
-1. Cek versi PHP yang aktif:
+1. **Cek versi PHP yang aktif.**
    ```bash
    php -v
    ```
-2. Pastikan path PHP yang dipakai terminal menunjuk ke PHP 8.2/8.3/8.4.
-   - **Laragon:** pilih versi PHP dari menu Laragon, lalu buka terminal baru.
-   - **XAMPP:** pastikan `php.exe` di folder XAMPP yang versinya sesuai berada di `PATH`.
-   - **Windows (manual):** cek lokasi PHP aktif dengan:
-     ```powershell
-     where.exe php
-     ```
-     Lalu sesuaikan `PATH` agar menunjuk ke instalasi PHP yang benar.
-3. Setelah versi PHP sesuai, jalankan ulang:
-   ```bash
-   composer install
+2. **Cek lokasi PHP yang dipakai terminal.**
+   ```powershell
+   where.exe php
    ```
-
-#### Opsi 2: Tetap pakai PHP 8.5, lalu perbarui dependency
-
-Jika Anda memang ingin memakai PHP 8.5, perbarui paket agar versinya kompatibel dengan PHP tersebut:
-
-```bash
-composer update
-```
-
-Catatan:
-- Perintah ini akan memperbarui `composer.lock` (dan bisa mengubah versi beberapa dependency).
-- Setelah selesai, jalankan pengecekan aplikasi:
-  ```bash
-  php artisan test
-  ```
-- Jika Anda bekerja dalam tim, commit perubahan `composer.lock` agar environment lain memakai versi dependency yang sama.
-
-#### Yang sebaiknya tidak dilakukan
-
-- Jangan pakai `composer install --ignore-platform-req=php` sebagai solusi utama. Perintah ini bisa memaksa instalasi, tetapi paket yang terpasang bisa tidak kompatibel saat aplikasi dijalankan.
+   Pastikan path tersebut mengarah ke instalasi PHP yang benar.
+3. **Pilih salah satu solusi.**
+   - **Opsi A (disarankan): gunakan PHP 8.2, 8.3, atau 8.4.**
+     - Proyek ini membutuhkan PHP 8.2+ (`composer.json`: `^8.2`), tetapi `composer.lock` saat ini paling aman dijalankan dengan PHP 8.2–8.4.
+     - **Laragon:** pilih versi PHP 8.2/8.3/8.4 dari menu Laragon, lalu buka terminal baru.
+     - **XAMPP:** ubah `PATH` agar menunjuk ke folder PHP XAMPP yang versinya 8.2–8.4.
+     - **Windows (manual):** ubah `PATH` agar menunjuk ke instalasi PHP 8.2–8.4, lalu buka terminal baru.
+     - Setelah PHP sesuai, jalankan ulang:
+       ```bash
+       composer install
+       ```
+   - **Opsi B: tetap pakai PHP 8.5, lalu perbarui dependency.**
+     - Jalankan:
+       ```bash
+       composer update
+       ```
+     - Perintah ini memperbarui `composer.lock` agar paket menyesuaikan PHP yang aktif.
+     - Setelah update selesai, pastikan aplikasi tetap normal:
+       ```bash
+       php artisan test
+       ```
+     - Jika bekerja dalam tim, commit perubahan `composer.lock`.
+4. **Jangan gunakan solusi darurat ini sebagai jalan utama.**
+   ```bash
+   composer install --ignore-platform-req=php
+   ```
+   Perintah ini bisa memaksa instalasi, tetapi paket yang terpasang bisa tidak kompatibel saat aplikasi dijalankan.
 
 ### Mode pengembangan
 
