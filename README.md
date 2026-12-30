@@ -226,6 +226,19 @@ Variasi penting di `.env`:
 | `SESSION_DRIVER` | `database` — sesi disimpan di tabel `sessions` |
 | `SESSION_LIFETIME` | Masa aktif sesi dalam menit (default `120`) |
 
+## Akun Demo
+
+Setelah `php artisan migrate --seed` berhasil, Anda bisa login dengan akun berikut:
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Admin | `admin` | `admin123` |
+| User | `user` | `user123` |
+
+Catatan:
+- Akun ini dibuat oleh `database/seeders/DatabaseSeeder.php` untuk kebutuhan pengembangan/demo lokal.
+- Ganti password akun ini sebelum aplikasi dipakai di lingkungan nyata.
+
 ## Struktur Proyek
 
 ```
