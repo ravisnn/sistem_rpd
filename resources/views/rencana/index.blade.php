@@ -913,14 +913,17 @@
                             $kegVal = $selectedKegiatan ?? request('kegiatan');
                             $outVal = $selectedOutput ?? request('output');
                             // Sub komponen yang benar-benar ada data rencananya untuk kegiatan+output terpilih
-                            $mainAllowedAkunIds = ($kegVal && $outVal)
-                                ? $rencanaAll
-                                    ->filter(fn($r) => (string) $r->kegiatan === (string) $kegVal
-                                        && (string) $r->output === (string) $outVal)
-                                    ->pluck('akun_id')
-                                    ->unique()
-                                    ->values()
-                                : collect();
+                            $mainAllowedAkunIds =
+                                $kegVal && $outVal
+                                    ? $rencanaAll
+                                        ->filter(
+                                            fn($r) => (string) $r->kegiatan === (string) $kegVal &&
+                                                (string) $r->output === (string) $outVal,
+                                        )
+                                        ->pluck('akun_id')
+                                        ->unique()
+                                        ->values()
+                                    : collect();
                         @endphp
                         @if (($selectedKegiatan ?? request('kegiatan')) && ($selectedOutput ?? request('output')))
                             @foreach ($akuns->whereIn('id_akun', $mainAllowedAkunIds) as $akun)
