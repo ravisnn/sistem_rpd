@@ -28,40 +28,64 @@ Sistem RPD adalah aplikasi web internal untuk mengelola siklus RPD: dari **renca
 
 ## Kebutuhan Sistem
 
-- PHP **8.2** atau lebih baru
+- PHP **8.2, 8.3, atau 8.4** (sesuai `composer.json`: `^8.2`; PHP 8.5 bisa butuh `composer update` karena `composer.lock` saat ini)
 - [Composer](https://getcomposer.org)
 - Node.js & npm (untuk aset frontend via Vite)
 - Database: SQLite (default) atau MySQL/PostgreSQL
 
 ## Instalasi
 
-```bash
-# 1. Clone repository
-git clone https://github.com/ravisnn/sistem_rpd.git
-cd sistem_rpd
+Ikuti langkah ini **secara berurutan dari atas ke bawah**. Jangan lompat langkah, karena langkah setelahnya bergantung pada langkah sebelumnya.
 
-# 2. Dependency PHP
-composer install
+### Langkah 1. Pastikan aplikasi pendukung sudah terpasang
 
-# 3. Konfigurasi environment
-cp .env.example .env
-php artisan key:generate
+Aplikasi yang dibutuhkan:
 
-# 4. Database
-touch database/database.sqlite   # atau sesuaikan DB_* di .env untuk MySQL
-php artisan migrate --seed
+- PHP **8.2, 8.3, atau 8.4** (disarankan; hindari PHP 8.5 jika masih memakai `composer.lock` bawaan proyek)
+- Composer
+- Node.js dan npm
+- Git (jika clone dari GitHub)
 
-# 5. Dependency & aset frontend
-npm install
-npm run build
+Cek di terminal/PowerShell:
 
-# 6. Jalankan
-php artisan serve
+```powershell
+php -v
+composer -V
+node -v
+npm -v
+git --version
 ```
 
-Aplikasi tersedia di `http://127.0.0.1:8000`.
+Jika ada perintah yang tidak dikenali, pasang aplikasi tersebut dulu sebelum lanjut.
 
-**Jika `composer install` gagal karena versi PHP tidak cocok**
+### Langkah 2. Download project dan masuk ke folder project
+
+Jika clone dari GitHub:
+
+```powershell
+git clone https://github.com/ravisnn/sistem_rpd.git
+cd sistem_rpd
+```
+
+Jika download ZIP, extract dulu, lalu buka terminal di folder project (folder yang berisi file `artisan` dan `composer.json`).
+
+Contoh:
+
+```powershell
+cd C:\Users\lenovo\Downloads\sistem_rpd-main\sistem_rpd-main
+```
+
+### Langkah 3. Install dependency PHP
+
+Jalankan:
+
+```powershell
+composer install
+```
+
+Tunggu sampai selesai tanpa error.
+
+#### Jika `composer install` gagal karena versi PHP tidak cocok
 
 Contoh error:
 
@@ -71,58 +95,126 @@ Your lock file does not contain a compatible set of packages. Please run compose
   Problem 1
     - nette/schema is locked to version v1.3.2 and an update of this package was not requested.
     - nette/schema v1.3.2 requires php 8.1 - 8.4 -> your php version (8.5.12) does not satisfy that requirement.
-  Problem 2
-    - sabberworm/php-css-parser is locked to version v8.9.0 and an update of this package was not requested.
-    - sabberworm/php-css-parser v8.9.0 requires php ^5.6.20 || ^7.0.0 || ~8.0.0 || ~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0 -> your php version (8.5.12) does not satisfy that requirement.
 ```
 
-Penyebab: versi PHP aktif tidak cocok dengan paket di `composer.lock`. Pada contoh di atas, PHP aktif adalah 8.5.12, sedangkan beberapa paket di lock file hanya mendukung sampai PHP 8.4.
+Artinya: PHP yang aktif tidak cocok dengan paket di `composer.lock`. Pada contoh di atas, PHP aktif adalah 8.5.12, tetapi ada paket yang hanya mendukung sampai PHP 8.4.
 
-Langkah penanganan:
+Lakukan langkah berikut:
 
-1. **Cek versi PHP yang aktif.**
-   ```bash
+1. Cek versi PHP aktif:
+   ```powershell
    php -v
    ```
-2. **Cek lokasi PHP yang dipakai terminal.**
+2. Cek lokasi PHP yang dipakai terminal:
    ```powershell
    where.exe php
    ```
-   Pastikan path tersebut mengarah ke instalasi PHP yang benar.
-3. **Pilih salah satu solusi.**
-   - **Opsi A (disarankan): gunakan PHP 8.2, 8.3, atau 8.4.**
-     - Proyek ini membutuhkan PHP 8.2+ (`composer.json`: `^8.2`), tetapi `composer.lock` saat ini paling aman dijalankan dengan PHP 8.2–8.4.
-     - **Laragon:** pilih versi PHP 8.2/8.3/8.4 dari menu Laragon, lalu buka terminal baru.
-     - **XAMPP:** ubah `PATH` agar menunjuk ke folder PHP XAMPP yang versinya 8.2–8.4.
-     - **Windows (manual):** ubah `PATH` agar menunjuk ke instalasi PHP 8.2–8.4, lalu buka terminal baru.
-     - Setelah PHP sesuai, jalankan ulang:
-       ```bash
+3. Pilih salah satu solusi:
+   - **Opsi A (disarankan): ganti ke PHP 8.2, 8.3, atau 8.4.**
+     - Laragon: pilih PHP 8.2/8.3/8.4 dari menu Laragon, lalu buka terminal baru.
+     - XAMPP: pastikan `PATH` menunjuk ke folder PHP XAMPP yang versinya 8.2–8.4.
+     - Windows manual: ubah `PATH` ke folder PHP 8.2–8.4, lalu buka terminal baru.
+     - Setelah itu cek lagi `php -v`, lalu jalankan ulang:
+       ```powershell
        composer install
        ```
    - **Opsi B: tetap pakai PHP 8.5, lalu perbarui dependency.**
-     - Jalankan:
-       ```bash
-       composer update
-       ```
-     - Perintah ini memperbarui `composer.lock` agar paket menyesuaikan PHP yang aktif.
-     - Setelah update selesai, pastikan aplikasi tetap normal:
-       ```bash
-       php artisan test
-       ```
-     - Jika bekerja dalam tim, commit perubahan `composer.lock`.
-4. **Jangan gunakan solusi darurat ini sebagai jalan utama.**
-   ```bash
-   composer install --ignore-platform-req=php
-   ```
-   Perintah ini bisa memaksa instalasi, tetapi paket yang terpasang bisa tidak kompatibel saat aplikasi dijalankan.
+     ```powershell
+     composer update
+     ```
+     Perintah ini memperbarui `composer.lock` agar cocok dengan PHP yang aktif. Jika bekerja dalam tim, commit perubahan `composer.lock`.
+4. Jangan gunakan `composer install --ignore-platform-req=php` sebagai solusi utama. Paket bisa terpasang, tetapi berisiko error saat aplikasi dijalankan.
 
-### Mode pengembangan
+### Langkah 4. Buat file `.env` dan application key
+
+File `.env` wajib ada sebelum menjalankan aplikasi.
+
+**Windows (PowerShell):**
+
+```powershell
+Copy-Item .env.example .env
+php artisan key:generate
+```
+
+**Mac/Linux/Git Bash:**
 
 ```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Jika langkah ini belum dilakukan, perintah seperti `php artisan test` atau menjalankan aplikasi bisa gagal dengan error:
+
+```text
+MissingAppKeyException
+No application encryption key has been specified.
+```
+
+### Langkah 5. Siapkan database
+
+Secara default proyek ini memakai SQLite.
+
+**Windows (PowerShell):**
+
+```powershell
+if (!(Test-Path database/database.sqlite)) { New-Item -ItemType File -Path database/database.sqlite | Out-Null }
+php artisan migrate --seed
+```
+
+**Mac/Linux/Git Bash:**
+
+```bash
+touch database/database.sqlite
+php artisan migrate --seed
+```
+
+Jika ingin memakai MySQL/PostgreSQL, ubah pengaturan `DB_*` di file `.env` terlebih dahulu, lalu jalankan `php artisan migrate --seed`.
+
+### Langkah 6. Install dependency frontend
+
+Jalankan:
+
+```powershell
+npm install
+npm run build
+```
+
+Langkah ini wajib sebelum menjalankan `composer dev` atau `npm run dev`. Jika belum dijalankan, bisa muncul error seperti:
+
+```text
+'vite' is not recognized as an internal or external command
+```
+
+### Langkah 7. Jalankan aplikasi
+
+Pilih salah satu cara:
+
+**Cara A (paling sederhana):**
+
+```powershell
+php artisan serve
+```
+
+Lalu buka browser ke `http://127.0.0.1:8000`.
+
+**Cara B (mode pengembangan, semua proses sekaligus):**
+
+```powershell
 composer dev
 ```
 
-Menjalankan server Laravel, queue worker, dan Vite secara bersamaan.
+Perintah ini menjalankan server Laravel, queue worker, dan Vite bersamaan. Pastikan Langkah 3 sampai Langkah 6 sudah selesai sebelum memakai cara ini.
+
+### Cek cepat jika masih error
+
+- `composer install` gagal karena PHP: kembali ke **Langkah 3**.
+- `No application encryption key has been specified.`: kembali ke **Langkah 4**.
+- `'vite' is not recognized ...`: jalankan **Langkah 6** (`npm install`).
+- `php artisan migrate` gagal: pastikan file `.env` ada (Langkah 4) dan database sudah disiapkan (Langkah 5).
+- Setelah mengubah `.env`, jika konfigurasi terasa tidak terbaca, jalankan:
+  ```powershell
+  php artisan config:clear
+  ```
 
 ## Konfigurasi
 
