@@ -13,9 +13,6 @@ class LaporanPdfController extends Controller
     public function preview(Request $request)
     {
         $tahun = $request->get('tahun', date('Y'));
-        $triwulan = $request->get('triwulan', 1);
-        $romawi = [1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV'];
-        $triwulanRomawi = $romawi[$triwulan];
         // $jenisBelanjaList = Realisasi::select('jenis_belanja')->distinct()->pluck('jenis_belanja');
         // $data = Realisasi::whereYear('created_at', $tahun)->get();
         $jenisBelanjaList = RencanaKegiatan::select('jenis_belanja')->distinct()->pluck('jenis_belanja');
@@ -37,8 +34,8 @@ class LaporanPdfController extends Controller
                 $targets[$jenis][$tw] = $target ? $target->target : ($tw == 1 ? 15 : ($tw == 2 ? 50 : ($tw == 3 ? 70 : 90)));
             }
         }
-        $pdf = PDF::loadView('laporan.pdf', compact('rekap', 'tahun', 'bulanLabels', 'orderJenis', 'triwulan', 'targets'));
-        $filename = 'LAPORAN_RPD'. '_TAHUN_' . $tahun . '.pdf';
+        $pdf = PDF::loadView('laporan.pdf', compact('rekap', 'tahun', 'bulanLabels', 'orderJenis', 'targets'));
+        $filename = 'LAPORAN_RPD' . '_TAHUN_' . $tahun . '.pdf';
         return $pdf->stream($filename);
     }
 }

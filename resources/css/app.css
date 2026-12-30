@@ -1,11 +1,700 @@
-@import 'tailwindcss';
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-500.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-700.css";
+@import "tailwindcss";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/* PropertyVue tokens. Blue #2563EB is the single action color, green is reserved
+   for positive/realisasi signals, amber for warning, red for error. */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: "Poppins", sans-serif;
+
+    /* Primary blue (PropertyVue #2563EB) */
+    --color-primary-50: #eff6ff;
+    --color-primary-100: #dbeafe;
+    --color-primary-200: #bfdbfe;
+    --color-primary-300: #93c5fd;
+    --color-primary-400: #60a5fa;
+    --color-primary-500: #3b82f6;
+    --color-primary-600: #2563eb;
+    --color-primary-700: #1d4ed8;
+    --color-primary-800: #1e40af;
+    --color-primary-900: #1e3a8a;
+
+    /* Success green (PropertyVue #16A34A) */
+    --color-success-50: #f0fdf4;
+    --color-success-100: #dcfce7;
+    --color-success-200: #bbf7d0;
+    --color-success-500: #22c55e;
+    --color-success-600: #16a34a;
+    --color-success-700: #15803d;
+    --color-success-800: #16653d;
+
+    /* Warning amber (PropertyVue #D97706) */
+    --color-warning-50: #fffbeb;
+    --color-warning-100: #fef3c7;
+    --color-warning-200: #fde68a;
+    --color-warning-600: #d97706;
+    --color-warning-700: #b45309;
+    --color-warning-800: #92400e;
+
+    /* Error red (PropertyVue #DC2626) */
+    --color-error-50: #fef2f2;
+    --color-error-100: #fee2e2;
+    --color-error-200: #fecaca;
+    --color-error-600: #dc2626;
+    --color-error-700: #b91c1c;
+    --color-error-800: #991b1b;
+
+    /* Neutrals from the spec */
+    --color-ink: #111827;
+    /* DESIGN.md specifies #6B7280. That reads 4.39:1 on --color-line-soft
+       (#F3F4F6), just under WCAG AA for the chips and hover states that pair
+       the two, so the token drops three units per channel to clear 4.5:1 on
+       line-soft, canvas and white alike. Visually identical; R-25 wins. */
+    --color-muted: #686f79;
+    --color-line: #e5e7eb;
+    --color-line-soft: #f3f4f6;
+    --color-canvas: #f9fafb;
+
+    --color-sidebar: #0f172a;
+    --color-sidebar-hover: #1e293b;
+    --color-sidebar-border: #1e293b;
+
+    /* PropertyVue elevation: neutral gray, layered */
+    --shadow-chip: 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 1px 3px 0 rgb(0 0 0 / 0.1);
+    --shadow-card:
+        0 2px 4px 0 rgb(0 0 0 / 0.06), 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    --shadow-card-hover:
+        0 4px 8px 0 rgb(0 0 0 / 0.07), 0 10px 20px -5px rgb(0 0 0 / 0.1);
+    --shadow-pop:
+        0 10px 20px 0 rgb(0 0 0 / 0.1), 0 20px 48px -12px rgb(0 0 0 / 0.12);
+
+    --radius-card: 0.5rem;
+}
+
+@layer base {
+    html {
+        font-family: "Poppins", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body,
+    body *,
+    button,
+    input,
+    select,
+    textarea {
+        font-family: "Poppins", sans-serif;
+    }
+
+    body {
+        @apply bg-canvas text-ink antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        color: var(--color-ink);
+        font-family: "Poppins", sans-serif;
+    }
+
+    /* R-39: pointer affordance for every control, set once at base layer. */
+    a[href],
+    button,
+    summary,
+    label[for],
+    select,
+    input[type="checkbox"],
+    input[type="radio"],
+    input[type="range"],
+    [role="button"],
+    [role="tab"],
+    [role="switch"] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled,
+    textarea:disabled,
+    [aria-disabled="true"] {
+        cursor: not-allowed;
+    }
+
+    ::selection {
+        @apply bg-primary-500/20;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    .card {
+        @apply bg-white rounded-lg border border-line shadow-card;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 font-medium rounded-lg
+            transition-colors duration-150 cursor-pointer select-none
+            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600
+            disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed;
+    }
+
+    .btn-primary {
+        @apply bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-700;
+    }
+
+    /* Secondary: blue outline, fill #2563EB10 so hover reads without a new hue. */
+    .btn-secondary {
+        @apply text-primary-600 border border-primary-600 hover:bg-[#2563eb10] active:bg-[#2563eb1a];
+    }
+
+    .btn-success {
+        @apply bg-success-600 text-white hover:bg-success-700 active:bg-success-700 focus-visible:outline-success-600;
+    }
+
+    .btn-danger {
+        @apply bg-error-600 text-white hover:bg-error-700 active:bg-error-700 focus-visible:outline-error-600;
+    }
+
+    /* Ghost: no fill at rest, #F3F4F6 on hover, #E5E7EB on press. */
+    .btn-ghost {
+        @apply text-ink hover:bg-line-soft active:bg-line;
+    }
+
+    /* PropertyVue button sizes: sm 32px, md 40px, lg 48px. Slightly smaller on mobile. */
+    .btn-sm {
+        @apply px-3 py-1.5 text-sm h-8;
+    }
+
+    .btn-md {
+        @apply px-4 py-1.5 text-sm h-9 md:px-5 md:py-2 md:text-base md:h-10;
+    }
+
+    .btn-lg {
+        @apply px-7 py-3 text-lg h-12;
+    }
+}
+
+/* Inputs follow the PropertyVue spec exactly: 40px tall, 8px radius, 1px line
+   border that thickens to 2px on focus via inset shadow so nothing shifts. */
+@layer components {
+    .input {
+        width: 100%;
+        height: 40px;
+        padding: 8px 12px;
+        border: 1px solid var(--color-line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--color-ink);
+        font-size: 14px;
+        line-height: 1.5;
+        transition:
+            border-color 150ms,
+            box-shadow 150ms;
+    }
+
+    .input::placeholder {
+        color: var(--color-muted);
+    }
+
+    .input:hover:not(:disabled) {
+        border-color: var(--color-primary-600);
+    }
+
+    .input:focus,
+    .input:focus-visible {
+        outline: none;
+        border-color: var(--color-primary-600);
+        box-shadow:
+            inset 0 0 0 1px var(--color-primary-600),
+            0 0 0 3px #2563eb25;
+    }
+
+    .input[aria-invalid="true"],
+    .input.is-error {
+        border-color: var(--color-error-600);
+        box-shadow: inset 0 0 0 1px var(--color-error-600);
+    }
+
+    .input[aria-invalid="true"]:focus,
+    .input.is-error:focus {
+        box-shadow:
+            inset 0 0 0 1px var(--color-error-600),
+            0 0 0 3px #dc262625;
+    }
+
+    .input:disabled {
+        border-color: var(--color-line);
+        background: var(--color-line-soft);
+        color: var(--color-muted);
+    }
+
+    .input:disabled:hover {
+        border-color: var(--color-line);
+    }
+}
+
+@layer components {
+    .grid-table {
+        @apply w-full border-collapse text-sm text-ink;
+    }
+
+    .grid-table thead tr {
+        @apply bg-canvas text-muted;
+    }
+
+    .grid-table th,
+    .grid-table td {
+        @apply border border-line px-2.5 py-1.5;
+    }
+
+    .grid-table th {
+        @apply text-center font-semibold text-xs uppercase tracking-wide;
+    }
+
+    .grid-table tbody tr:hover > td {
+        @apply bg-slate-100;
+    }
+
+    .grid-table tfoot td,
+    .grid-table tfoot th {
+        @apply bg-canvas font-semibold text-ink;
+    }
+}
+
+@layer utilities {
+    .font-sans {
+        font-family: "Poppins", sans-serif;
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.2s ease-out;
+    }
+
+    .animate-slide-up {
+        animation: slideUp 0.25s ease-out;
+    }
+
+    .nominal-cell {
+        font-family: "Poppins", sans-serif;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        min-width: 90px;
+        white-space: nowrap;
+    }
+
+    .summary-rowspan-cell {
+        vertical-align: middle;
+        text-align: center;
+    }
+}
+
+/* Pagination hit area: 44px on touch, 32px once a pointer is precise. */
+@layer components {
+    .pager-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        min-width: 32px;
+        padding-left: 8px;
+        padding-right: 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        transition: background-color 150ms;
+    }
+}
+
+.sidebar-nav {
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+/* ===== Sidebar collapse (desktop only) =====
+   Collapsed = 76px icon rail. Labels hide, tooltips take over, content shifts.
+   State lives on <html> so it can be set before first paint (no flash). */
+@media (min-width: 768px) {
+    #appSidebar {
+        transition: width 200ms ease;
+    }
+
+    html.sidebar-collapsed #appSidebar {
+        width: 76px;
+    }
+
+    html.sidebar-collapsed .app-content {
+        padding-left: 76px;
+    }
+
+    html.sidebar-collapsed .sidebar-label,
+    html.sidebar-collapsed .sidebar-brand-text,
+    html.sidebar-collapsed .sidebar-section-title,
+    html.sidebar-collapsed .sidebar-profile-text {
+        display: none;
+    }
+
+    html.sidebar-collapsed .sidebar-nav {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        /* Tooltips live outside the 76px rail, so the nav must not clip them. */
+        overflow: visible;
+    }
+
+    html.sidebar-collapsed .sidebar-nav .sidebar-item,
+    html.sidebar-collapsed .sidebar-foot .sidebar-item {
+        justify-content: center;
+        width: 2.5rem !important;
+        min-width: 2.5rem;
+        max-width: 2.5rem;
+        height: 2.5rem !important;
+        padding: 0 !important;
+        gap: 0;
+        margin-left: auto;
+        margin-right: auto;
+        flex: 0 0 2.5rem;
+        border-radius: 0.625rem;
+    }
+
+    html.sidebar-collapsed .sidebar-nav .sidebar-item svg,
+    html.sidebar-collapsed .sidebar-foot .sidebar-item svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    html.sidebar-collapsed .sidebar-foot {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    html.sidebar-collapsed .sidebar-foot .sidebar-item span {
+        display: none;
+    }
+
+    /* Brand row keeps the mark centered when labels are gone. */
+    html.sidebar-collapsed .sidebar-brand {
+        justify-content: center;
+        gap: 0;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    html.sidebar-collapsed .sidebar-profile {
+        justify-content: center;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    /* PropertyVue tooltip: #111827, white 12px, 6px 12px, 8px radius, 220px cap. */
+    html.sidebar-collapsed .sidebar-item {
+        position: relative;
+    }
+
+    html.sidebar-collapsed .sidebar-item::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        left: calc(100% + 20px);
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 120;
+        max-width: 220px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: #111827;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.4;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 200ms ease;
+    }
+
+    html.sidebar-collapsed .sidebar-item:hover::after,
+    html.sidebar-collapsed .sidebar-item:focus-visible::after {
+        opacity: 1;
+        visibility: visible;
+        transition-delay: 200ms;
+    }
+
+    @media (hover: none) {
+        html.sidebar-collapsed .sidebar-item::after {
+            content: none;
+        }
+    }
+
+    /* Collapse button lives in navbar: keep left, rotate icon when collapsed. */
+    .sidebar-collapse-btn {
+        order: -999;
+        margin-right: 0.25rem;
+    }
+
+    .sidebar-collapse-btn svg {
+        transition: transform 200ms ease;
+    }
+
+    html.sidebar-collapsed .sidebar-collapse-btn svg {
+        transform: rotate(180deg);
+    }
+}
+
+@media print {
+    .app-content,
+    html.sidebar-collapsed .app-content {
+        padding-left: 0 !important;
+    }
+}
+
+/* ===== Responsive page helpers =====
+   Base rules MUST precede media queries: same specificity, source order wins. */
+
+.grid-bulan {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: 28px;
+    row-gap: 6px;
+}
+
+@media (max-width: 1024px) {
+    .grid-bulan {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .controls > span {
+        width: auto;
+        margin-bottom: 0;
+        display: inline;
+        text-align: left;
+    }
+
+    /* Baris tombol filter */
+    .controls > div {
+        flex-direction: row;
+        flex-wrap: wrap;
+        width: auto;
+        min-width: 0;
+        gap: 8px;
+    }
+
+    /* Kolom No & Kegiatan TIDAK sticky di mobile */
+    .main-sticky {
+        position: static;
+        box-shadow: none;
+    }
+
+    .controls button {
+        flex: 0 0 auto;
+        min-width: 0;
+    }
+
+    /* Filter ringkasan: tombol Filter full-width sejajar kanan */
+    .summary-filters {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .summary-filters button {
+        min-width: 0;
+    }
+
+    .grid-bulan {
+        grid-template-columns: repeat(2, 1fr);
+        column-gap: 16px;
+        row-gap: 8px;
+    }
+}
+
+/* Filter select boleh wrap di layar desktop sempit */
+@media (min-width: 769px) {
+    .controls > div,
+    .summary-filters {
+        flex-wrap: wrap;
+    }
+}
+
+/* ===== Modern mobile UX ===== */
+@media (max-width: 768px) {
+    /* Prevent iOS Safari auto-zoom when focusing form fields. */
+    input:not([type="hidden"]),
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    /* Standar ukuran heading di mobile: h1 = 20px, h2 = 16px, h3 = 14px */
+    h1 {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+    }
+
+    h2 {
+        font-size: 1rem;
+        line-height: 1.5rem;
+    }
+
+    h3 {
+        font-size: 0.875rem;
+        line-height: 1.375rem;
+    }
+
+    /* Modal becomes a bottom sheet. */
+    .modal {
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    .modal-content {
+        max-height: 85vh;
+        border-radius: 1.25rem 1.25rem 0 0;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .modal-content::before {
+        content: "";
+        display: block;
+        width: 44px;
+        height: 5px;
+        margin: 10px auto 0;
+        border-radius: 9999px;
+        background: #cbd5e1;
+    }
+
+    /* Denser tables: more data visible per screen. */
+    .grid-table th,
+    .grid-table td {
+        padding: 6px 8px;
+        font-size: 0.75rem;
+    }
+
+    .grid-table th {
+        font-size: 0.7rem;
+    }
+}
+
+/* Hover tabel: lebih gelap, termasuk sticky cell.
+   Wajib di @layer utilities: kalau di luar layer, !important kalah dari
+   utility !bg-transparent (urutan layer dibalik untuk !important). */
+@layer utilities {
+    .grid-table tbody tr:hover > td {
+        background-color: #e2e8f0 !important;
+    }
+    .grid-table tbody tr.bg-primary-50:hover > td {
+        background-color: #dbeafe !important;
+    }
+    .grid-table tbody tr.bg-primary-100:hover > td {
+        background-color: #bfdbfe !important;
+    }
+    .grid-table tfoot tr:hover > td {
+        background-color: #e2e8f0 !important;
+    }
+    .grid-table tbody tr.row-total:hover > td {
+        background-color: var(--color-primary-100) !important;
+    }
+}
+
+/* Filter tahun di header: versi compact di mobile */
+.header-tahun input,
+.header-tahun button,
+.header-tahun a {
+    min-height: 40px;
+    padding: 8px 12px;
+}
+
+@media (max-width: 768px) {
+    .header-tahun {
+        gap: 6px;
+    }
+
+    .header-tahun label {
+        display: none;
+    }
+
+    .header-tahun input {
+        width: 4.75rem;
+        min-height: 34px;
+        padding: 4px 8px;
+    }
+
+    .header-tahun button,
+    .header-tahun a {
+        min-height: 34px;
+        padding: 4px 8px;
+        font-size: 13px;
+        gap: 4px;
+    }
+
+    .header-tahun button svg {
+        display: none;
+    }
+}
+
+/* ===== Print: laporan page break vertikal ===== */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes float {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(25px);
+    }
 }

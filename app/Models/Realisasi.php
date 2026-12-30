@@ -12,15 +12,40 @@ class Realisasi extends Model
     use HasFactory, LogsActivity;
     protected $primaryKey = 'id_realisasi';
     protected $fillable = [
-        'kegiatan', 'uraians', 'komponen', 'jenis_belanja', 'unit_kerja', 'output', 'akun_id', 'uraian_id', 'target',
-        'jan','feb','mar','apr','mei','jun','jul','agt','sep','okt','nov','des'
+        'kegiatan',
+        'uraians',
+        'komponen',
+        'jenis_belanja',
+        'unit_kerja',
+        'output',
+        'akun_id',
+        'uraian_id',
+        'target',
+        'jan',
+        'feb',
+        'mar',
+        'apr',
+        'mei',
+        'jun',
+        'jul',
+        'agt',
+        'sep',
+        'okt',
+        'nov',
+        'des'
     ];
-    public function akun() { return $this->belongsTo(Akun::class, 'akun_id', 'id_akun'); }
-    public function uraian() { return $this->belongsTo(Uraian::class, 'uraian_id', 'id_uraian'); }
+    public function akun()
+    {
+        return $this->belongsTo(Akun::class, 'akun_id', 'id_akun');
+    }
+    public function uraian()
+    {
+        return $this->belongsTo(Uraian::class, 'uraian_id', 'id_uraian');
+    }
     public function getActivitylogOptions(): LogOptions
     {
-            return LogOptions::defaults()
-            ->logOnly(['uraians','jan','feb','mar','apr','mei','jun','jul','agt','sep','okt','nov','des'])
+        return LogOptions::defaults()
+            ->logOnly(['uraians', 'jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des'])
             ->logOnlyDirty()
             ->useLogName('realisasi');
     }

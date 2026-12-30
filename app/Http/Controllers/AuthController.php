@@ -1,11 +1,11 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
@@ -185,7 +185,7 @@ class AuthController extends Controller
         // NOTE: Jangan update last_activity di sini! 
         // AJAX check hanya untuk monitoring, bukan user activity.
         // Hanya user interaction (klik, ketik, scroll) yang update last_activity di middleware.
-        
+
         return response()->json([
             'authenticated' => true,
             'user' => Auth::user()->username,

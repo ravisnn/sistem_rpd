@@ -1,108 +1,114 @@
-<div style="
-    width:220px; 
-    background:#2c3e50; 
-    height:100vh; 
-    position:fixed; 
-    display:flex; 
-    flex-direction:column; 
-    padding-top:20px;
-    overflow-y:auto;
-">
-
-  <!-- USER PROFILE -->
-  @auth
-  <div style="
-      display:flex; 
-      flex-direction:column; 
-      align-items:center; 
-      padding:0 0 16px 0;
-      flex-shrink:0;
-  ">
-    <div style="
-        width:40px;
-        height:40px;
-        background:#007bff;
-        border-radius:50%;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        color:white;
-        font-size:20px;
-        font-weight:bold;
-        cursor:pointer;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-      "
-      onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 0 10px rgba(0,123,255,0.6)';"
-      onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='none';">
-      👤
+<div class="flex h-full min-h-0 flex-col">
+    {{-- Brand + collapse control --}}
+    <div class="sidebar-brand relative flex items-center gap-3 border-b border-sidebar-border px-5 py-5">
+        <img src="{{ asset('images/Logo_PPATK_(2014).png') }}" alt="Logo PPATK" width="36" height="36"
+            class="h-9 w-9 shrink-0 object-contain">
+        <div class="sidebar-brand-text min-w-0 leading-tight">
+            <p class="truncate text-sm font-semibold text-white">Sistem RPD</p>
+            <p class="truncate text-xs text-slate-400">Pusdiklat APU-PPT PPATK</p>
+        </div>
+        <button type="button" id="sidebarClose" aria-label="Tutup menu"
+            class="ml-auto hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-sidebar-hover hover:text-white max-md:flex max-md:h-11 max-md:w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400">
+            <x-icon name="x-mark" :size="18" aria-hidden="true" />
+        </button>
     </div>
-    <span style="color:#fff; font-weight:700; font-size:0.9rem; margin-top:6px; text-align:center;">{{ auth()->user()->name }}</span>
-  </div>
-  @endauth
 
-  <!-- NAVIGATION MENU -->
-  <nav style="width:100%; display:flex; flex-direction:column; gap:4px; flex:1;">
-    @php
-      $menuItems = [
-        ['url' => url('/dashboard'), 'label' => '📊 Dashboard', 'check' => 'dashboard'],
-        ['url' => url('/rencana-kegiatan'), 'label' => '📋 Rencana Kegiatan', 'check' => 'rencana-kegiatan'],
-        ['url' => url('/realisasi'), 'label' => '✅ Realisasi', 'check' => 'realisasi'],
-        ['url' => route('kertas-kerja.index'), 'label' => '📑 Monitoring RPD', 'check' => 'kertas-kerja'],
-        ['url' => route('monitoring.rpd'), 'label' => '📊 Monitoring RPD per Kelompok Bagian Substansi', 'check' => 'monitoring-rpd'],
-        ['url' => route('laporan.index'), 'label' => '📄 Laporan', 'check' => 'laporan'],
-      ];
-    @endphp
+    {{-- Navigation --}}
+    <nav class="sidebar-nav flex-1 overflow-y-auto overflow-x-hidden px-3 py-4" aria-label="Menu utama">
+        <p class="sidebar-section-title px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Menu
+            Utama</p>
 
-    @foreach($menuItems as $item)
-      <a href="{{ $item['url'] }}" 
-        class="{{ request()->is($item['check']) ? 'active' : '' }}" 
-        style="
-          color:#fff; 
-          text-decoration:none; 
-          padding:8px 32px; 
-          font-size:1.08rem; 
-          {{ request()->is($item['check']) ? 'background:#007bff;' : 'background:none;' }} 
-          border-left:4px solid {{ request()->is($item['check']) ? '#007bff' : 'transparent' }};
-          transition: background 0.2s ease, box-shadow 0.2s ease;
-          border-radius:4px;
-          display:block;
-        "
-        onmouseover="this.style.background='#007bff'; this.style.boxShadow='inset 4px 0 0 rgba(255,255,255,0.4)';"
-        onmouseout="this.style.background='{{ request()->is($item['check']) ? '#007bff' : 'none' }}'; this.style.boxShadow='none';"
-      >
-        {{ $item['label'] }}
-      </a>
-    @endforeach
+        @php
+            $isAdmin = auth()->check() && auth()->user()->role !== 'user';
 
-    <!-- LOGOUT BUTTON (use GET to avoid 419 when session expired) -->
-    <form method="GET" action="{{ route('logout.get') }}" style="margin-top:16px; display:flex; justify-content:center;">
-      <button type="submit" style="width:80%; background:#e74c3c; color:#fff; border:none; padding:10px 0; border-radius:4px; font-size:1rem; cursor:pointer; transition:0.2s;" 
-      onmouseover="this.style.background='#c0392b';" 
-      onmouseout="this.style.background='#e74c3c';">
-        Logout
-      </button>
-    </form>
-  </nav>
+            $menuItems = [
+                [
+                    'url' => $isAdmin ? url('/dashboard') : url('/dashboard-user'),
+                    'label' => 'Dashboard',
+                    'check' => $isAdmin ? 'dashboard' : 'dashboard-user',
+                    'icon' => 'dashboard',
+                ],
+                [
+                    'url' => url('/rencana-kegiatan'),
+                    'label' => 'Rencana Kegiatan',
+                    'check' => 'rencana-kegiatan',
+                    'icon' => 'document',
+                ],
+                [
+                    'url' => url('/realisasi'),
+                    'label' => 'Realisasi',
+                    'check' => 'realisasi',
+                    'icon' => 'check-circle',
+                ],
+                [
+                    'url' => route('kertas-kerja.index'),
+                    'label' => 'Monitoring RPD',
+                    'check' => 'kertas-kerja',
+                    'icon' => 'clipboard',
+                ],
+                [
+                    'url' => route('monitoring.rpd'),
+                    'label' => 'Monitoring per Bagian Substansi',
+                    'check' => 'monitoring-rpd',
+                    'icon' => 'chart-pie',
+                ],
+                [
+                    'url' => route('laporan.index'),
+                    'label' => 'Laporan',
+                    'check' => 'laporan',
+                    'icon' => 'paper',
+                ],
+            ];
+        @endphp
+
+        <ul class="space-y-1">
+            @foreach ($menuItems as $item)
+                @php
+                    $active = request()->is($item['check']);
+                @endphp
+                <li>
+                    <a href="{{ $item['url'] }}" data-tooltip="{{ $item['label'] }}" @class([
+                        'sidebar-item group flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400',
+                        'bg-primary-600 text-white shadow-sm active:bg-primary-700' => $active,
+                        'text-slate-300 hover:bg-sidebar-hover hover:text-white active:bg-sidebar-hover active:text-white' => !$active,
+                    ])>
+                        <x-icon :name="$item['icon']" :size="18" aria-hidden="true" @class([
+                            'shrink-0',
+                            'text-white' => $active,
+                            'text-slate-400 group-hover:text-white group-active:text-white' => !$active,
+                        ]) />
+                        {{-- No `truncate`: "Monitoring per Kelompok Bagian" is wider than the
+                             label column, and an ellipsis hides it permanently on touch
+                             devices (no hover to reveal it). Long labels wrap instead. --}}
+                        <span class="sidebar-label leading-snug">{{ $item['label'] }}</span>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </nav>
+
+    {{-- Profile + logout --}}
+    <div class="sidebar-foot border-t border-sidebar-border px-3 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        @auth
+            <div class="sidebar-profile mb-3 flex items-center gap-3 px-2">
+                <div
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-500/20 text-primary-300 ring-1 ring-primary-400/30">
+                    <x-icon name="user" :size="17" aria-hidden="true" />
+                </div>
+                <div class="sidebar-profile-text min-w-0 leading-tight">
+                    <p class="truncate font-medium text-white" style="font-size: 13px;">{{ auth()->user()->name }}</p>
+                    <p class="truncate text-xs uppercase tracking-wide text-slate-400">{{ auth()->user()->role }}</p>
+                </div>
+            </div>
+        @endauth
+
+        <form method="GET" action="{{ route('logout.get') }}" class="js-logout-form">
+            <button type="submit" data-tooltip="Logout"
+                class="sidebar-item flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-slate-300 transition-colors hover:bg-error-600/15 hover:text-error-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error-600"
+                aria-label="Logout">
+                <x-icon name="logout" :size="18" aria-hidden="true" class="shrink-0" />
+                <span class="sidebar-label">Logout</span>
+            </button>
+        </form>
+    </div>
 </div>
-
-<!-- RESPONSIVE MOBILE -->
-<style>
-@media(max-width:768px){
-  div[style*="width:220px"] {
-    width:100%;
-    height:auto;
-    flex-direction:row;
-    align-items:center;
-    overflow-x:auto;
-    overflow-y:hidden;
-    padding:8px 8px;
-  }
-  nav[style*="flex-direction:column"] {
-    flex-direction:row;
-    gap:12px;
-  }
-  form[style*="margin-top:16px"] {
-    flex-shrink:0;
-  }
-}
-</style>

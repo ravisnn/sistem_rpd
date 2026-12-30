@@ -12,35 +12,45 @@ use Illuminate\Support\Facades\DB;
 
 class RencanaKegiatanController extends Controller
 {
+    // Resolve tahun filter: honor the requested year, otherwise use the current year.
+    private function resolveTahun(): string
+    {
+        $tahun = request('tahun');
+        if ($tahun) {
+            return (string) $tahun;
+        }
+        return date('Y');
+    }
+
     // Tampilkan halaman utama
     public function index()
     {
-    $tahun = request('tahun', date('Y'));
-    // Filter akun dinamis berdasarkan kegiatan dan output
-    $kegiatanFilter = request('kegiatan', '');
-    $outputFilter = request('output', '');
-    $akunFilter = request('akun_id', '');
-    $summaryAkunFilter = request('summary_akun_id', '');
-    $summaryKegiatanFilter = request('summary_kegiatan', '');
-    $summaryOutputFilter = request('summary_output', '');
-    // Akun filter for summary: only show akun that match parent filters
-    $summaryAkunsQuery = Akun::query();
-    if ($summaryKegiatanFilter && $summaryOutputFilter) {
-        $summaryAkunIds = RencanaKegiatan::whereYear('created_at', $tahun)
-            ->where('kegiatan', $summaryKegiatanFilter)
-            ->where('output', $summaryOutputFilter)
-            ->pluck('akun_id')->unique();
-        $summaryAkunsQuery = $summaryAkunsQuery->whereIn('id_akun', $summaryAkunIds);
-    } elseif ($summaryKegiatanFilter) {
-        $summaryAkunIds = RencanaKegiatan::whereYear('created_at', $tahun)
-            ->where('kegiatan', $summaryKegiatanFilter)
-            ->pluck('akun_id')->unique();
-        $summaryAkunsQuery = $summaryAkunsQuery->whereIn('id_akun', $summaryAkunIds);
-    } else {
-        // Jika tidak ada filter kegiatan/output, tampilkan semua akun
+        $tahun = $this->resolveTahun();
+        // Filter akun dinamis berdasarkan kegiatan dan output
+        $kegiatanFilter = request('kegiatan', '');
+        $outputFilter = request('output', '');
+        $akunFilter = request('akun_id', '');
+        $summaryAkunFilter = request('summary_akun_id', '');
+        $summaryKegiatanFilter = request('summary_kegiatan', '');
+        $summaryOutputFilter = request('summary_output', '');
+        // Akun filter for summary: only show akun that match parent filters
         $summaryAkunsQuery = Akun::query();
-    }
-    $summaryAkuns = $summaryAkunsQuery->get();
+        if ($summaryKegiatanFilter && $summaryOutputFilter) {
+            $summaryAkunIds = RencanaKegiatan::whereYear('created_at', $tahun)
+                ->where('kegiatan', $summaryKegiatanFilter)
+                ->where('output', $summaryOutputFilter)
+                ->pluck('akun_id')->unique();
+            $summaryAkunsQuery = $summaryAkunsQuery->whereIn('id_akun', $summaryAkunIds);
+        } elseif ($summaryKegiatanFilter) {
+            $summaryAkunIds = RencanaKegiatan::whereYear('created_at', $tahun)
+                ->where('kegiatan', $summaryKegiatanFilter)
+                ->pluck('akun_id')->unique();
+            $summaryAkunsQuery = $summaryAkunsQuery->whereIn('id_akun', $summaryAkunIds);
+        } else {
+            // Jika tidak ada filter kegiatan/output, tampilkan semua akun
+            $summaryAkunsQuery = Akun::query();
+        }
+        $summaryAkuns = $summaryAkunsQuery->get();
         $akunsQuery = Akun::query();
         if ($kegiatanFilter && $outputFilter) {
             $akunIds = RencanaKegiatan::whereYear('created_at', $tahun)
@@ -72,15 +82,23 @@ class RencanaKegiatanController extends Controller
         }
         $rencanaAll = $rencanaAllQuery->get();
         $uraians = Uraian::orderBy('kode')->get();
-        // Ambil semua kegiatan unik dan urutkan ascending untuk filter dropdown
-        $kegiatanOptions = Kegiatan::orderBy('kode')->pluck('kode');
         $kegiatanFilter = request('kegiatan', '');
         $outputFilter = request('output', '');
         // rencanaAll: seluruh data tanpa filter kegiatan/output
         $rencanaAll = RencanaKegiatan::with(['akun', 'uraian'])->whereYear('created_at', $tahun)->get();
-        // Output dropdown logic: prefer DB-driven mapping via kegiatan->outputs
+        // Dropdown kegiatan: hanya dari data yang benar-benar ada (seperti halaman realisasi)
+        $kegiatanOptions = $rencanaAll->pluck('kegiatan')->unique()->sort()->values();
+        // Belum ada data sama sekali -> filter sub komponen juga kosong (seperti realisasi)
+        if ($rencanaAll->isEmpty()) {
+            $akuns = collect([]);
+            $summaryAkuns = collect([]);
+        }
+        // Output dropdown logic: prefer DB-driven mapping via kegiatan->outputs,
+        // tapi kalau belum ada data sama sekali kosongkan (seperti realisasi)
         $mainOutputOptions = collect();
-        if ($kegiatanFilter) {
+        if ($rencanaAll->isEmpty()) {
+            $mainOutputOptions = collect();
+        } elseif ($kegiatanFilter) {
             $kegModel = Kegiatan::where('kode', (string)$kegiatanFilter)->with('outputs')->first();
             if ($kegModel && $kegModel->outputs->count() > 0) {
                 $mainOutputOptions = $kegModel->outputs->pluck('kode')->unique()->values();
@@ -204,49 +222,15 @@ class RencanaKegiatanController extends Controller
         $summaryTotal = $sortedSummary->count();
         $summaryPages = ceil($summaryTotal / $summaryPerPage);
         $summaryData = $sortedSummary->slice(($summaryPage - 1) * $summaryPerPage, $summaryPerPage);
-        // Build outputMap from the pivot table `kegiatan_output` so mappings
-        // are driven by DB relations rather than hardcoded values.
-        // Map struktur: outputMap[output_kode][kegiatan_kode] = {akuns: [], uraians: []}
-        $outputMap = [];
-        $pivotRows = DB::table('kegiatan_output')
-            ->join('outputs', 'kegiatan_output.output_id', '=', 'outputs.id_output')
-            ->join('kegiatans', 'kegiatan_output.kegiatan_id', '=', 'kegiatans.id_kegiatan')
-            ->select('outputs.kode as output_kode', 'kegiatans.kode as kegiatan_kode', 'kegiatan_output.akun_id', 'kegiatan_output.uraian_id')
-            ->get();
-
-        foreach ($pivotRows as $row) {
-            $outputKode = $row->output_kode;
-            $kegiatanKode = $row->kegiatan_kode;
-            
-            if (!isset($outputMap[$outputKode])) {
-                $outputMap[$outputKode] = [];
-            }
-            if (!isset($outputMap[$outputKode][$kegiatanKode])) {
-                $outputMap[$outputKode][$kegiatanKode] = [
-                    'akuns' => [],
-                    'uraians' => [],
-                ];
-            }
-            
-            if ($row->akun_id) {
-                $outputMap[$outputKode][$kegiatanKode]['akuns'][] = $row->akun_id;
-            }
-            if ($row->uraian_id) {
-                $outputMap[$outputKode][$kegiatanKode]['uraians'][] = $row->uraian_id;
-            }
-        }
-
-        // Deduplicate lists and ensure arrays
-        foreach ($outputMap as $outputKode => $kegiatanMap) {
-            foreach ($kegiatanMap as $kegiatanKode => $mapping) {
-                $outputMap[$outputKode][$kegiatanKode]['akuns'] = array_values(array_unique(array_filter($mapping['akuns'])));
-                $outputMap[$outputKode][$kegiatanKode]['uraians'] = array_values(array_unique(array_filter($mapping['uraians'])));
-            }
-        }
+        // Build outputMap from the pivot table `kegiatan_output` so mappings are driven by DB relations rather than hardcoded values.
+        $outputMap = $this->buildOutputMap();
         // Summary akun untuk ringkasan (max 10 per halaman, filter output)
         // ...existing code...
-        // Output list untuk filter: prefer DB mapping when kegiatan filter present
-        if ($kegiatanFilter) {
+        // Output list untuk filter: prefer DB mapping when kegiatan filter present,
+        // kosongkan jika belum ada data sama sekali
+        if ($rencanaAll->isEmpty()) {
+            $outputList = collect();
+        } elseif ($kegiatanFilter) {
             $kegModel = Kegiatan::where('kode', (string)$kegiatanFilter)->with('outputs')->first();
             if ($kegModel && $kegModel->outputs->count() > 0) {
                 $outputList = $kegModel->outputs->pluck('kode')->unique()->sort()->values();
@@ -265,14 +249,9 @@ class RencanaKegiatanController extends Controller
         $kegiatans = Kegiatan::orderBy('kode')->get();
         $allOutputs = Output::with('kegiatans')->get();
 
-        // Build flat list of [kegiatanKode, outputKode] pairs for frontend filters
-        $allOutputPairs = collect();
-        foreach ($allOutputs as $o) {
-            foreach ($o->kegiatans as $k) {
-                $allOutputPairs->push([$k->kode, $o->kode]);
-            }
-        }
-        $allOutputPairs = $allOutputPairs->unique()->values();
+        // Build flat list of [kegiatanKode, outputKode] pairs from actual data
+        // so cascade filters stay empty when there is no data (like realisasi).
+        $allOutputPairs = $rencanaAll->map(fn($r) => [$r->kegiatan, $r->output])->unique()->values();
 
         return view('rencana.index', compact(
             'akuns',
@@ -329,7 +308,7 @@ class RencanaKegiatanController extends Controller
         ]);
 
         // Server-side duplicate prevention: check same kegiatan + output + akun_id + uraian_id + uraians (ignore unit_kerja, komponen, jenis_belanja)
-        $tahun = $request->input('tahun', date('Y'));
+        $tahun = $request->input('tahun') ?: date('Y');
         $uraiansTrim = trim($request->input('uraians', ''));
         $exists = RencanaKegiatan::whereYear('created_at', $tahun)
             ->where('kegiatan', $data['kegiatan'])
@@ -343,7 +322,11 @@ class RencanaKegiatanController extends Controller
             return response()->json(['message' => 'Data duplikat: kombinasi kegiatan/output/akun/uraian/uraians sudah ada untuk tahun tersebut.'], 409);
         }
 
-        $rencana = RencanaKegiatan::create($data);
+        // Stamp created_at dengan tahun yang dipilih agar data langsung tampil
+        // pada filter tahun tersebut (whereYear created_at)
+        $rencana = new RencanaKegiatan($data);
+        $rencana->created_at = $tahun . '-01-01 00:00:00';
+        $rencana->save();
         return response()->json(['success' => true, 'id' => $rencana->id_rencana]);
     }
 
@@ -400,7 +383,7 @@ class RencanaKegiatanController extends Controller
         $rencana = RencanaKegiatan::findOrFail($id);
         $tahun = date('Y', strtotime($rencana->created_at));
 
-        
+
         DB::transaction(function () use ($rencana, $tahun) {
             // Hapus semua realisasi yang memiliki kombinasi kegiatan, akun_id, uraian_id, dan tahun yang sama.
             \App\Models\Realisasi::where('kegiatan', $rencana->kegiatan)
@@ -423,10 +406,55 @@ class RencanaKegiatanController extends Controller
         return response()->json($rencanaAll);
     }
 
+    // Build outputMap from the pivot table `kegiatan_output` so mappings
+    // are driven by DB relations rather than hardcoded values.
+    // Map struktur: outputMap[output_kode][kegiatan_kode] = {akuns: [], uraians: []}
+    private function buildOutputMap(): array
+    {
+        $outputMap = [];
+        $pivotRows = DB::table('kegiatan_output')
+            ->join('outputs', 'kegiatan_output.output_id', '=', 'outputs.id_output')
+            ->join('kegiatans', 'kegiatan_output.kegiatan_id', '=', 'kegiatans.id_kegiatan')
+            ->select('outputs.kode as output_kode', 'kegiatans.kode as kegiatan_kode', 'kegiatan_output.akun_id', 'kegiatan_output.uraian_id')
+            ->get();
+
+        foreach ($pivotRows as $row) {
+            $outputKode = $row->output_kode;
+            $kegiatanKode = $row->kegiatan_kode;
+
+            if (!isset($outputMap[$outputKode])) {
+                $outputMap[$outputKode] = [];
+            }
+            if (!isset($outputMap[$outputKode][$kegiatanKode])) {
+                $outputMap[$outputKode][$kegiatanKode] = [
+                    'akuns' => [],
+                    'uraians' => [],
+                ];
+            }
+
+            if ($row->akun_id) {
+                $outputMap[$outputKode][$kegiatanKode]['akuns'][] = $row->akun_id;
+            }
+            if ($row->uraian_id) {
+                $outputMap[$outputKode][$kegiatanKode]['uraians'][] = $row->uraian_id;
+            }
+        }
+
+        foreach ($outputMap as $outputKode => $kegiatanMap) {
+            foreach ($kegiatanMap as $kegiatanKode => $mapping) {
+                $outputMap[$outputKode][$kegiatanKode]['akuns'] = array_values(array_unique(array_filter($mapping['akuns'])));
+                $outputMap[$outputKode][$kegiatanKode]['uraians'] = array_values(array_unique(array_filter($mapping['uraians'])));
+            }
+        }
+
+        return $outputMap;
+    }
+
+
     // Tampil rencana kegiatan untuk user (read only)
     public function userIndex()
     {
-        $tahun = request('tahun', date('Y'));
+        $tahun = $this->resolveTahun();
         $akuns = Akun::orderBy('kode')->get();
         $uraians = Uraian::orderBy('kode')->get();
         $rencana = RencanaKegiatan::with(['akun', 'uraian'])->whereYear('created_at', $tahun)->paginate(5);
@@ -458,7 +486,7 @@ class RencanaKegiatanController extends Controller
         if ($outputFilter) {
             $rencanaFiltered = $rencanaFiltered->where('output', (string)$outputFilter);
         }
-        $rencanaSorted = $rencanaFiltered->sortBy(function($item) {
+        $rencanaSorted = $rencanaFiltered->sortBy(function ($item) {
             $kegiatan = strtolower($item->kegiatan);
             $output = strtolower($item->output);
             $akunKode = strtolower($item->akun ? $item->akun->kode : '');
@@ -519,6 +547,33 @@ class RencanaKegiatanController extends Controller
         $selectedOutput = $outputFilter;
         $selectedSummaryKegiatan = $summaryKegiatan;
         $selectedSummaryOutput = $summaryOutput;
+        // Variabel bersama view rencana.index yang belum dihitung di userIndex
+        $summaryAkunsQuery = Akun::query();
+        if ($summaryKegiatan && $summaryOutput) {
+            $summaryAkunIds = RencanaKegiatan::whereYear('created_at', $tahun)
+                ->where('kegiatan', $summaryKegiatan)
+                ->where('output', $summaryOutput)
+                ->pluck('akun_id')->unique();
+            $summaryAkunsQuery = $summaryAkunsQuery->whereIn('id_akun', $summaryAkunIds);
+        } elseif ($summaryKegiatan) {
+            $summaryAkunIds = RencanaKegiatan::whereYear('created_at', $tahun)
+                ->where('kegiatan', $summaryKegiatan)
+                ->pluck('akun_id')->unique();
+            $summaryAkunsQuery = $summaryAkunsQuery->whereIn('id_akun', $summaryAkunIds);
+        }
+        $summaryAkuns = $summaryAkunsQuery->get();
+        $allAkuns = Akun::orderBy('kode')->get();
+        $kegiatans = Kegiatan::orderBy('kode')->get();
+        $allOutputs = Output::with('kegiatans')->get();
+        $allOutputPairs = collect();
+        foreach ($allOutputs as $o) {
+            foreach ($o->kegiatans as $k) {
+                $allOutputPairs->push([$k->kode, $o->kode]);
+            }
+        }
+        $allOutputPairs = $allOutputPairs->unique()->values();
+
+        $outputMap = $this->buildOutputMap();
         return view('rencana.index', compact(
             'akuns',
             'uraians',
@@ -538,7 +593,12 @@ class RencanaKegiatanController extends Controller
             'selectedOutput',
             'selectedSummaryKegiatan',
             'selectedSummaryOutput',
-            'mainOutputOptions'
+            'mainOutputOptions',
+            'summaryAkuns',
+            'kegiatans',
+            'allOutputs',
+            'allOutputPairs',
+            'allAkuns'
         ));
     }
 }

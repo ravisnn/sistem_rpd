@@ -1,4 +1,5 @@
 <?php
+
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KertasKerjaController;
@@ -8,8 +9,12 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardUserController;
 
 // Route utama ke login
-Route::get('/', function() { return redirect('/login'); });
+Route::get('/', function () {
+	return redirect('/login');
+});
+
 use App\Http\Middleware\RedirectIfAuthenticatedCustom;
+
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login')->middleware([RedirectIfAuthenticatedCustom::class, \App\Http\Middleware\NoCache::class]);
 Route::post('/login', [AuthController::class, 'login']);
 // Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -30,31 +35,21 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['au
 // Dashboard user
 Route::get('/dashboard-user', [DashboardUserController::class, 'index'])->middleware(['auth', App\Http\Middleware\RedirectIfAuthenticatedCustom::class]);
 
-// Tambahkan keterangan username/password default:
-// Admin:
-//   email: admin1@email.com, password: admin123
-//   email: admin2@email.com, password: admin123
-// User:
-//   email: user1@email.com, password: user123
-//   email: user2@email.com, password: user123
-// dst
-// Data user bisa ditambah di tabel users (role: admin/user)
-
 // Route Rencana Kegiatan
-Route::middleware(['auth', App\Http\Middleware\RedirectIfAuthenticatedCustom::class])->group(function() {
-	Route::get('/rencana-kegiatan',[RencanaKegiatanController::class,'index']);
+Route::middleware(['auth', App\Http\Middleware\RedirectIfAuthenticatedCustom::class])->group(function () {
+	Route::get('/rencana-kegiatan', [RencanaKegiatanController::class, 'index']);
 	// JSON endpoint returning all rencana data for a year (used by client validation)
 	Route::get('/rencana-kegiatan/all-data', [RencanaKegiatanController::class, 'allData']);
-	Route::post('/rencana-kegiatan',[RencanaKegiatanController::class,'store']);
-	Route::put('/rencana-kegiatan/{id}',[RencanaKegiatanController::class,'update']);
-	Route::delete('/rencana-kegiatan/{id}',[RencanaKegiatanController::class,'destroy']);
+	Route::post('/rencana-kegiatan', [RencanaKegiatanController::class, 'store']);
+	Route::put('/rencana-kegiatan/{id}', [RencanaKegiatanController::class, 'update']);
+	Route::delete('/rencana-kegiatan/{id}', [RencanaKegiatanController::class, 'destroy']);
 	Route::get('/rencana-kegiatan-user', [RencanaKegiatanController::class, 'userIndex'])->name('rencana-kegiatan.user');
 
 	// Route Realisasi
-	Route::get('/realisasi',[RealisasiController::class,'index']);
-	Route::post('/realisasi',[RealisasiController::class,'store']);
-	Route::put('/realisasi/{id}',[RealisasiController::class,'update']);
-	Route::delete('/realisasi/{id}',[RealisasiController::class,'destroy']);
+	Route::get('/realisasi', [RealisasiController::class, 'index']);
+	Route::post('/realisasi', [RealisasiController::class, 'store']);
+	Route::put('/realisasi/{id}', [RealisasiController::class, 'update']);
+	Route::delete('/realisasi/{id}', [RealisasiController::class, 'destroy']);
 
 	// Route Kertas Kerja
 	Route::get('/kertas-kerja', [KertasKerjaController::class, 'index'])->name('kertas-kerja.index');

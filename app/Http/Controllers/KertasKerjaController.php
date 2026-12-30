@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\RencanaKegiatan;
 use Illuminate\Support\Facades\DB;
 
@@ -14,12 +13,12 @@ class KertasKerjaController extends Controller
         $kegiatanFilter = request('kegiatan');
         $outputFilter = request('output');
         // Ambil daftar tahun yang tersedia dari data RencanaKegiatan
-        $tahunList = RencanaKegiatan::select(DB::raw('YEAR(created_at) as tahun'))->distinct()->orderBy('tahun','desc')->pluck('tahun')->toArray();
+        $tahunList = RencanaKegiatan::select(DB::raw('YEAR(created_at) as tahun'))->distinct()->orderBy('tahun', 'desc')->pluck('tahun')->toArray();
         if (!in_array($tahunAktif, $tahunList)) {
             $tahunList[] = $tahunAktif;
             sort($tahunList);
         }
-    // Pagination removed
+        // Pagination removed
         // Hitung total target per akun
         $targetPerAkun = [];
         $allRencana = RencanaKegiatan::with(['akun'])
@@ -57,18 +56,27 @@ class KertasKerjaController extends Controller
             $key = $output . '|' . $kegiatan . '|' . $akunKode;
             if (!isset($totalRpdPerOutputKegiatanAkun[$key])) {
                 $totalRpdPerOutputKegiatanAkun[$key] = [
-                    'jan' => 0, 'feb' => 0, 'mar' => 0, 'apr' => 0, 'mei' => 0, 'jun' => 0,
-                    'jul' => 0, 'agt' => 0, 'sep' => 0, 'okt' => 0, 'nov' => 0, 'des' => 0
+                    'jan' => 0,
+                    'feb' => 0,
+                    'mar' => 0,
+                    'apr' => 0,
+                    'mei' => 0,
+                    'jun' => 0,
+                    'jul' => 0,
+                    'agt' => 0,
+                    'sep' => 0,
+                    'okt' => 0,
+                    'nov' => 0,
+                    'des' => 0
                 ];
             }
-            foreach(['jan','feb','mar','apr','mei','jun','jul','agt','sep','okt','nov','des'] as $m) {
+            foreach (['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des'] as $m) {
                 $totalRpdPerOutputKegiatanAkun[$key][$m] += $item->$m;
             }
         }
 
         // Hitung total realisasi per output-kegiatan-akun per bulan
         $totalRealisasiPerOutputKegiatanAkun = [];
-        $perRowRealisasi = [];
         $allRealisasi = \App\Models\Realisasi::with(['akun'])
             ->whereYear('created_at', $tahunAktif)
             ->when($outputFilter, fn($q) => $q->where('output', $outputFilter))
@@ -81,43 +89,43 @@ class KertasKerjaController extends Controller
             $key = $output . '|' . $kegiatan . '|' . $akunKode;
             if (!isset($totalRealisasiPerOutputKegiatanAkun[$key])) {
                 $totalRealisasiPerOutputKegiatanAkun[$key] = [
-                    'jan' => 0, 'feb' => 0, 'mar' => 0, 'apr' => 0, 'mei' => 0, 'jun' => 0,
-                    'jul' => 0, 'agt' => 0, 'sep' => 0, 'okt' => 0, 'nov' => 0, 'des' => 0
+                    'jan' => 0,
+                    'feb' => 0,
+                    'mar' => 0,
+                    'apr' => 0,
+                    'mei' => 0,
+                    'jun' => 0,
+                    'jul' => 0,
+                    'agt' => 0,
+                    'sep' => 0,
+                    'okt' => 0,
+                    'nov' => 0,
+                    'des' => 0
                 ];
             }
-            foreach(['jan','feb','mar','apr','mei','jun','jul','agt','sep','okt','nov','des'] as $m) {
+            foreach (['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des'] as $m) {
                 $totalRealisasiPerOutputKegiatanAkun[$key][$m] += $item->$m;
             }
-
-            $rowKey = $output . '|' . $kegiatan . '|' . $akunKode . '|' . ($item->komponen ?? '') . '|' . ($item->uraian_id ?? '');
-            if (!isset($perRowRealisasi[$rowKey])) {
-                $perRowRealisasi[$rowKey] = [
-                    'jan' => 0, 'feb' => 0, 'mar' => 0, 'apr' => 0, 'mei' => 0, 'jun' => 0,
-                    'jul' => 0, 'agt' => 0, 'sep' => 0, 'okt' => 0, 'nov' => 0, 'des' => 0
-                ];
-            }
-            foreach(['jan','feb','mar','apr','mei','jun','jul','agt','sep','okt','nov','des'] as $m) {
-                $perRowRealisasi[$rowKey][$m] += $item->$m;
-            }
         }
-
-        $mappedData = [];
+        // Build one mapped row per (output|kegiatan|akun) combination to avoid
+        // duplicate rows and ensure pagu/rpd/realisasi are the aggregated values.
+        $comboIndex = [];
         foreach ($allData as $item) {
             $akunKode = $item->akun->kode ?? '-';
             $output = $item->output ?? '-';
             $kegiatan = $item->kegiatan ?? '-';
+            $comboKey = $output . '|' . $kegiatan . '|' . $akunKode;
+            if (!isset($comboIndex[$comboKey])) {
+                // store first encountered item as representative for this combo
+                $comboIndex[$comboKey] = $item;
+            }
+        }
+        $mappedData = [];
+        foreach ($comboIndex as $comboKey => $item) {
+            $akunKode = $item->akun->kode ?? '-';
+            $output = $item->output ?? '-';
+            $kegiatan = $item->kegiatan ?? '-';
             $key = $output . '|' . $kegiatan . '|' . $akunKode;
-            $rowKey = $output . '|' . $kegiatan . '|' . $akunKode . '|' . ($item->komponen ?? '') . '|' . ($item->uraian_id ?? '');
-            $rowRpd = [
-                'jan' => $item->jan ?? 0, 'feb' => $item->feb ?? 0, 'mar' => $item->mar ?? 0, 'apr' => $item->apr ?? 0,
-                'mei' => $item->mei ?? 0, 'jun' => $item->jun ?? 0, 'jul' => $item->jul ?? 0, 'agt' => $item->agt ?? 0,
-                'sep' => $item->sep ?? 0, 'okt' => $item->okt ?? 0, 'nov' => $item->nov ?? 0, 'des' => $item->des ?? 0,
-            ];
-            $realisasiRow = $perRowRealisasi[$rowKey] ?? [
-                'jan' => 0, 'feb' => 0, 'mar' => 0, 'apr' => 0, 'mei' => 0, 'jun' => 0,
-                'jul' => 0, 'agt' => 0, 'sep' => 0, 'okt' => 0, 'nov' => 0, 'des' => 0,
-            ];
-
             $mappedData[] = [
                 'kegiatan' => $kegiatan,
                 'output' => $output,
@@ -125,12 +133,39 @@ class KertasKerjaController extends Controller
                 'jenis_belanja' => $item->jenis_belanja ?? '-',
                 'unit_kerja' => $item->unit_kerja ?? '-',
                 'akun_kode' => $akunKode,
-                'pagu' => $item->target ?? 0,
+                // pagu is the total for this output-kegiatan-akun combination
+                'pagu' => $totalPaguOutputKegiatanAkun[$key] ?? ($item->target ?? 0),
                 'total_pagu_output_akun' => $totalPaguOutputKegiatanAkun[$key] ?? ($item->target ?? 0),
-                'rpd' => $rowRpd,
-                'realisasi' => $realisasiRow,
-                'total_rpd' => array_sum($rowRpd),
-                'total_realisasi' => array_sum($realisasiRow),
+                'rpd' => $totalRpdPerOutputKegiatanAkun[$key] ?? [
+                    'jan' => 0,
+                    'feb' => 0,
+                    'mar' => 0,
+                    'apr' => 0,
+                    'mei' => 0,
+                    'jun' => 0,
+                    'jul' => 0,
+                    'agt' => 0,
+                    'sep' => 0,
+                    'okt' => 0,
+                    'nov' => 0,
+                    'des' => 0
+                ],
+                'realisasi' => $totalRealisasiPerOutputKegiatanAkun[$key] ?? [
+                    'jan' => 0,
+                    'feb' => 0,
+                    'mar' => 0,
+                    'apr' => 0,
+                    'mei' => 0,
+                    'jun' => 0,
+                    'jul' => 0,
+                    'agt' => 0,
+                    'sep' => 0,
+                    'okt' => 0,
+                    'nov' => 0,
+                    'des' => 0
+                ],
+                'total_rpd' => array_sum($totalRpdPerOutputKegiatanAkun[$key] ?? []),
+                'total_realisasi' => array_sum($totalRealisasiPerOutputKegiatanAkun[$key] ?? []),
             ];
         }
         // Hitung total RPD per bulan per output dan akun
@@ -138,14 +173,14 @@ class KertasKerjaController extends Controller
         foreach ($mappedData as $row) {
             $output = $row['output'];
             $akun = $row['akun_kode'];
-            foreach(['jan','feb','mar','apr','mei','jun','jul','agt','sep','okt','nov','des'] as $m) {
+            foreach (['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des'] as $m) {
                 if (!isset($totalRpdBulan[$output][$akun][$m])) $totalRpdBulan[$output][$akun][$m] = 0;
                 $totalRpdBulan[$output][$akun][$m] += $row['rpd'][$m] ?? 0;
             }
         }
         // Pagination removed, send all data
         $data = $mappedData;
-    // Kirim semua data ke view untuk kebutuhan total pagu per output dan akun tanpa pagination
+        // Kirim semua data ke view untuk kebutuhan total pagu per output dan akun tanpa pagination
         $data_all = $mappedData;
         return view('kertas_kerja.index', compact('tahunList', 'tahunAktif', 'targetPerAkun', 'data', 'totalRpdBulan', 'data_all', 'kegiatanFilter', 'outputFilter'));
     }

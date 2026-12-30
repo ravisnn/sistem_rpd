@@ -1,61 +1,110 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <h1 align="center">Sistem RPD</h1>
+  <p align="center">
+    Sistem perencanaan, realisasi, dan monitoring RPD — Pusdiklat APU-PPT PPATK
+  </p>
+  <p align="center">
+    <a href="https://laravel.com"><img src="https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white" alt="Laravel 12"></a>
+    <a href="https://www.php.net/releases/"><img src="https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.2+"></a>
+    <a href="https://github.com/ravisnn/sistem_rpd/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green" alt="License MIT"></a>
+  </p>
 </p>
 
-## About Laravel
+## Tentang
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Sistem RPD adalah aplikasi web internal untuk mengelola siklus RPD: dari **rencana kegiatan**, **realisasi**, **kertas kerja**, hingga **monitoring dan pelaporan**. Data direkam satu kali dan digunakan konsisten di seluruh modul, sehingga proses penyusunan laporan menjadi lebih cepat dan terdokumentasi.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Modul | Keterangan |
+| --- | --- |
+| **Authentication** | Login terbatas, manajemen sesi dengan auto-logout, proteksi CSRF, dan log aktivitas pengguna |
+| **Dashboard** | Ringkasan capaian untuk admin dan tampilan terbatas untuk user biasa |
+| **Rencana Kegiatan** | CRUD rencana kegiatan per tahun, validasi duplikasi via endpoint JSON |
+| **Realisasi** | Pencatatan realisasi atas rencana kegiatan yang sudah terdata |
+| **Kertas Kerja** | Rekap kertas kerja sebagai dasar pengisian dan verifikasi data |
+| **Monitoring RPD** | Pemantauan progres perencanaan vs realisasi secara menyeluruh |
+| **Laporan** | Penyusunan laporan termasuk ekspor **PDF** (Dompdf) |
 
-## Learning Laravel
+## Kebutuhan Sistem
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP **8.2** atau lebih baru
+- [Composer](https://getcomposer.org)
+- Node.js & npm (untuk aset frontend via Vite)
+- Database: SQLite (default) atau MySQL/PostgreSQL
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Instalasi
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+# 1. Clone repository
+git clone https://github.com/ravisnn/sistem_rpd.git
+cd sistem_rpd
 
-## Laravel Sponsors
+# 2. Dependency PHP
+composer install
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# 3. Konfigurasi environment
+cp .env.example .env
+php artisan key:generate
 
-### Premium Partners
+# 4. Database
+touch database/database.sqlite   # atau sesuaikan DB_* di .env untuk MySQL
+php artisan migrate --seed
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+# 5. Dependency & aset frontend
+npm install
+npm run build
 
-## Contributing
+# 6. Jalankan
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Aplikasi tersedia di `http://127.0.0.1:8000`.
 
-## Code of Conduct
+### Mode pengembangan
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer dev
+```
 
-## Security Vulnerabilities
+Menjalankan server Laravel, queue worker, dan Vite secara bersamaan.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Konfigurasi
 
-## License
+Variasi penting di `.env`:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Variabel | Keterangan |
+| --- | --- |
+| `DB_CONNECTION` | `sqlite` (default), `mysql`, atau `pgsql` |
+| `SESSION_DRIVER` | `database` — sesi disimpan di tabel `sessions` |
+| `SESSION_LIFETIME` | Masa aktif sesi dalam menit (default `120`) |
+
+## Struktur Proyek
+
+```
+app/Http/Controllers/    # Controller per modul (rencana, realisasi, laporan, ...)
+app/Http/Middleware/     # Autentikasi, cache, dan proteksi sesi
+app/Models/              # Model Eloquent (Kegiatan, Realisasi, RencanaKegiatan, ...)
+resources/views/         # Template Blade per modul
+routes/web.php           # Seluruh route aplikasi
+database/migrations/     # Skema database
+```
+
+## Teknologi
+
+- **Backend:** Laravel 12, Eloquent ORM
+- **Frontend:** Blade, Tailwind CSS, Vite, JavaScript modular per halaman
+- **Pelaporan:** barryvdh/laravel-dompdf
+- **Log aktivitas:** spatie/laravel-activitylog
+
+## Kontribusi
+
+Kontribusi dipersilakan. Buka *issue* terlebih dahulu untuk diskusi perubahan besar, lalu kirim *pull request*.
+
+## Keamanan
+
+Menemukan kerentanan keamanan? Jangan buka *issue* publik. Hubungi tim pengembang secara langsung.
+
+## Lisensi
+
+Proyek ini dilisensikan di bawah [MIT](LICENSE).

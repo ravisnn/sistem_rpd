@@ -13,7 +13,7 @@ class Output extends Model
     public $incrementing = true;
     protected $keyType = 'int';
 
-    protected $fillable = ['kode','nama'];
+    protected $fillable = ['kode', 'nama'];
 
     public function kegiatans()
     {

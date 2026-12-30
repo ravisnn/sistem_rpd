@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Realisasi;
 use App\Models\Akun;
-use App\Models\Uraian;
 use Illuminate\Http\Request;
 
 class RealisasiController extends Controller
@@ -15,7 +14,7 @@ class RealisasiController extends Controller
         $kegiatanFilter = request('kegiatan', '');
         $outputFilter = request('output', '');
         $perPage = 5;
-        $rencanaAll = \App\Models\RencanaKegiatan::with(['akun','uraian'])->whereYear('created_at', $tahun)->get();
+        $rencanaAll = \App\Models\RencanaKegiatan::with(['akun', 'uraian'])->whereYear('created_at', $tahun)->get();
         if ($kegiatanFilter || $outputFilter) {
             $rencanaFiltered = $rencanaAll;
             if ($kegiatanFilter) {
@@ -29,7 +28,7 @@ class RealisasiController extends Controller
             if ($akunFilter) {
                 $rencanaFiltered = $rencanaFiltered->where('akun_id', (string)$akunFilter);
             }
-            $rencanaSortedFiltered = $rencanaFiltered->sortBy(function($item) {
+            $rencanaSortedFiltered = $rencanaFiltered->sortBy(function ($item) {
                 $kegiatan = strtolower($item->kegiatan ?? '');
                 $output = strtolower($item->output ?? '');
                 $akunKode = strtolower($item->akun ? $item->akun->kode : '');
@@ -37,7 +36,7 @@ class RealisasiController extends Controller
                 $uraianKode = strtolower($item->uraian ? $item->uraian->kode : '');
                 $uraianNama = strtolower($item->uraian ? $item->uraian->nama : '');
                 $uraiansText = strtolower(trim($item->uraians ?? ''));
-                return $kegiatan.'|'.$output.'|'.$akunKodePadded.'|'.$uraianKode.'|'.$uraianNama.'|'.$uraiansText;
+                return $kegiatan . '|' . $output . '|' . $akunKodePadded . '|' . $uraianKode . '|' . $uraianNama . '|' . $uraiansText;
             })->values();
 
             $filteredCount = $rencanaSortedFiltered->count();
@@ -67,7 +66,7 @@ class RealisasiController extends Controller
             }
         } else {
             $rencanaPage = request('rencana_page', 1);
-            $rencanaSorted = $rencanaAll->sortBy(function($item) {
+            $rencanaSorted = $rencanaAll->sortBy(function ($item) {
                 $kegiatan = strtolower($item->kegiatan ?? '');
                 $output = strtolower($item->output ?? '');
                 $akunKode = strtolower($item->akun ? $item->akun->kode : '');
@@ -75,7 +74,7 @@ class RealisasiController extends Controller
                 $uraianKode = strtolower($item->uraian ? $item->uraian->kode : '');
                 $uraianNama = strtolower($item->uraian ? $item->uraian->nama : '');
                 $uraiansText = strtolower(trim($item->uraians ?? ''));
-                return $kegiatan.'|'.$output.'|'.$akunKodePadded.'|'.$uraianKode.'|'.$uraianNama.'|'.$uraiansText;
+                return $kegiatan . '|' . $output . '|' . $akunKodePadded . '|' . $uraianKode . '|' . $uraianNama . '|' . $uraiansText;
             })->values();
             $rencanaTotal = $rencanaSorted->count();
             $lastPage = max(1, ceil($rencanaTotal / $perPage));
@@ -99,16 +98,18 @@ class RealisasiController extends Controller
             $rencana->appends(request()->except('rencana_page'));
         }
         // Tetap ambil semua rencana kegiatan (tanpa paginate) untuk ringkasan summary
-        $rencanaAll = \App\Models\RencanaKegiatan::with(['akun','uraian'])->whereYear('created_at', $tahun)->get();
+        $rencanaAll = \App\Models\RencanaKegiatan::with(['akun', 'uraian'])->whereYear('created_at', $tahun)->get();
         // Ambil semua realisasi, index by output-akun_id-uraian_id agar tidak duplikat antar output
-        $realisasi = \App\Models\Realisasi::select(['id_realisasi','output','akun_id','uraian_id','uraians','jan','feb','mar','apr','mei','jun','jul','agt','sep','okt','nov','des'])
+        $realisasi = \App\Models\Realisasi::select(['id_realisasi', 'output', 'akun_id', 'uraian_id', 'uraians', 'jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des'])
             ->whereYear('created_at', $tahun)
             ->get()
-            ->keyBy(function($item) { return $item->output.'-'.$item->akun_id.'-'.$item->uraian_id.'-'.trim($item->uraians ?? ''); });
+            ->keyBy(function ($item) {
+                return $item->output . '-' . $item->akun_id . '-' . $item->uraian_id . '-' . trim($item->uraians ?? '');
+            });
 
         // Output list (distinct output from rencana)
         if ($kegiatanFilter === '3365') {
-            $outputList = collect(['DCF.001','SCF.002']);
+            $outputList = collect(['DCF.001', 'SCF.002']);
         } elseif ($kegiatanFilter) {
             $outputList = $rencanaAll->where('kegiatan', (string)$kegiatanFilter)->pluck('output')->unique();
         } else {
@@ -121,16 +122,16 @@ class RealisasiController extends Controller
         $summaryOutput = request('summary_output', '');
         $summaryAkunId = request('summary_akun_id', '');
         $summary = [];
-        foreach($rencanaAll as $item) {
+        foreach ($rencanaAll as $item) {
             if ($summaryKegiatan && $item->kegiatan !== $summaryKegiatan) continue;
             if ($summaryOutput && $item->output !== $summaryOutput) continue;
             if ($summaryAkunId && (string)$item->akun_id !== (string)$summaryAkunId) continue;
-            $key = $item->kegiatan.'|'.$item->output.'|'.$item->akun->kode.'|'.$item->akun->nama;
+            $key = $item->kegiatan . '|' . $item->output . '|' . $item->akun->kode . '|' . $item->akun->nama;
             if (!isset($summary[$key])) {
                 $summary[$key] = [
                     'kegiatan' => $item->kegiatan,
                     'output' => $item->output,
-                    'akun' => $item->akun->kode.' - '.$item->akun->nama,
+                    'akun' => $item->akun->kode . ' - ' . $item->akun->nama,
                     'total_pagu' => 0,
                     'total_rpd' => 0,
                     'total_realisasi' => 0
@@ -138,15 +139,15 @@ class RealisasiController extends Controller
             }
             $summary[$key]['total_pagu'] += $item->target;
             $rpd = 0;
-            foreach(['jan','feb','mar','apr','mei','jun','jul','agt','sep','okt','nov','des'] as $m) $rpd += (int)$item->$m;
+            foreach (['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des'] as $m) $rpd += (int)$item->$m;
             $summary[$key]['total_rpd'] += $rpd;
-            $realKey = $item->output.'-'.$item->akun_id.'-'.$item->uraian_id.'-'.trim($item->uraians ?? '');
+            $realKey = $item->output . '-' . $item->akun_id . '-' . $item->uraian_id . '-' . trim($item->uraians ?? '');
             $real = $realisasi[$realKey] ?? null;
             $realTotal = 0;
-            foreach(['jan','feb','mar','apr','mei','jun','jul','agt','sep','okt','nov','des'] as $m) $realTotal += $real ? (int)$real->$m : 0;
+            foreach (['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des'] as $m) $realTotal += $real ? (int)$real->$m : 0;
             $summary[$key]['total_realisasi'] += $realTotal;
         }
-        $sortedSummary = collect($summary)->sortBy([['kegiatan','asc'],['output','asc'],['akun','asc']])->values();
+        $sortedSummary = collect($summary)->sortBy([['kegiatan', 'asc'], ['output', 'asc'], ['akun', 'asc']])->values();
         $summaryPage = request('summary_page', 1);
         $summaryPerPage = 3;
         $summaryTotal = $sortedSummary->count();
@@ -163,24 +164,11 @@ class RealisasiController extends Controller
         if ($summaryPages == 0) {
             $summaryData = collect([]);
         } else {
-            $summaryData = $sortedSummary->slice(($summaryPage-1)*$summaryPerPage, $summaryPerPage);
+            $summaryData = $sortedSummary->slice(($summaryPage - 1) * $summaryPerPage, $summaryPerPage);
         }
 
-        // Filter akun dinamis berdasarkan parent (kegiatan & output)
-        if ($kegiatanFilter) {
-            if ($outputFilter) {
-                $akunIds = $rencanaAll->where('kegiatan', $kegiatanFilter)
-                    ->where('output', $outputFilter)
-                    ->pluck('akun_id')->unique();
-            } else {
-                $akunIds = $rencanaAll->where('kegiatan', $kegiatanFilter)
-                    ->pluck('akun_id')->unique();
-            }
-            // Dropdown akun berisi semua akun yang relevan dengan parent (bukan hanya akun yang dipilih)
-            $akuns = Akun::whereIn('id_akun', $akunIds)->orderBy('kode')->get();
-        } else {
-            $akuns = collect([]);
-        }
+        // Semua akun untuk opsi filter/modal; filtering output dilakukan di JS.
+        $akuns = Akun::orderBy('kode')->get();
         $uraians = \App\Models\Uraian::whereIn('id_uraian', \App\Models\RencanaKegiatan::pluck('uraian_id')->unique())->orderBy('kode')->get();
 
         $selectedKegiatan = $kegiatanFilter;
@@ -196,11 +184,26 @@ class RealisasiController extends Controller
             $summaryAkuns = Akun::all();
         }
         return view('realisasi.index', compact(
-            'rencana','rencanaAll','realisasi','tahun','outputList','summaryData','summaryPages','summaryPage','akuns','uraians','summaryOutput',
-            'selectedKegiatan','selectedOutput','selectedSummaryKegiatan','selectedSummaryOutput','summaryAkuns'
+            'rencana',
+            'rencanaAll',
+            'realisasi',
+            'tahun',
+            'outputList',
+            'summaryData',
+            'summaryPages',
+            'summaryPage',
+            'akuns',
+            'uraians',
+            'summaryOutput',
+            'selectedKegiatan',
+            'selectedOutput',
+            'selectedSummaryKegiatan',
+            'selectedSummaryOutput',
+            'summaryAkuns'
         ));
     }
-    public function store(Request $request) {
+    public function store(Request $request)
+    {
         $rencana = \App\Models\RencanaKegiatan::findOrFail($request->rencana_kegiatan_id);
 
         $uraiansText = $request->uraians ?? $rencana->uraians ?? null;
@@ -213,7 +216,7 @@ class RealisasiController extends Controller
             'kegiatan'     => $rencana->kegiatan,
             'uraians'      => $uraiansText,
             'komponen'     => $rencana->komponen,
-            'jenis_belanja'=> $rencana->jenis_belanja,
+            'jenis_belanja' => $rencana->jenis_belanja,
             'unit_kerja'   => $rencana->unit_kerja,
             'output'       => $rencana->output,
             'akun_id'      => $rencana->akun_id,
@@ -221,7 +224,7 @@ class RealisasiController extends Controller
             'target'       => $request->target ?? $rencana->target,
         ];
 
-        foreach(['jan','feb','mar','apr','mei','jun','jul','agt','sep','okt','nov','des'] as $m) {
+        foreach (['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des'] as $m) {
             $data[$m] = $request->$m ?? 0;
         }
 
@@ -274,7 +277,8 @@ class RealisasiController extends Controller
         }
     }
 
-    public function update(Request $request, $id) {
+    public function update(Request $request, $id)
+    {
         $item = \App\Models\Realisasi::findOrFail($id);
         $rencana = \App\Models\RencanaKegiatan::findOrFail($request->rencana_kegiatan_id);
         $data = [
@@ -286,16 +290,17 @@ class RealisasiController extends Controller
             'output' => $rencana->output,
             'akun_id' => $rencana->akun_id,
             'uraian_id' => $rencana->uraian_id,
-            'target'=> $request->target ?? $rencana->target,
+            'target' => $request->target ?? $rencana->target,
         ];
-        foreach(['jan','feb','mar','apr','mei','jun','jul','agt','sep','okt','nov','des'] as $m) {
+        foreach (['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agt', 'sep', 'okt', 'nov', 'des'] as $m) {
             $data[$m] = $request->$m ?? 0;
         }
         $item->update($data);
-        return response()->json(['success'=>true]);
+        return response()->json(['success' => true]);
     }
-    public function destroy($id) {
+    public function destroy($id)
+    {
         Realisasi::destroy($id);
-        return response()->json(['success'=>true]);
+        return response()->json(['success' => true]);
     }
 }

@@ -35,12 +35,12 @@ class RedirectIfAuthenticatedCustom
                 return redirect('/dashboard-user')->with('error', 'Akses ditolak.');
             }
         }
-        
+
         // Set session timeout (configurable dari SESSION_LIFETIME di .env, nilai dalam menit)
         if (Auth::check()) {
             $sessionTimeoutMinutes = (int) Config::get('session.lifetime', 10);
             $sessionTimeoutSeconds = $sessionTimeoutMinutes * 60;
-            
+
             $lastActivity = Session::get('last_activity');
             $now = now()->timestamp;
             // Pastikan $lastActivity adalah integer
@@ -49,7 +49,7 @@ class RedirectIfAuthenticatedCustom
             } else {
                 $lastActivity = is_numeric($lastActivity) ? (int)$lastActivity : null;
             }
-            
+
             // Check if session expired
             if ($lastActivity && ($now - $lastActivity > $sessionTimeoutSeconds)) {
                 // Session expired - aggressive logout
@@ -57,27 +57,27 @@ class RedirectIfAuthenticatedCustom
                 Session::flush();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
-                
+
                 // Also delete from database sessions table
                 try {
                     DB::table('sessions')->where('id', $request->sessionId())->delete();
                 } catch (\Exception $e) {
                     Log::error('[SessionExpired-Middleware] Error deleting session from DB: ' . $e->getMessage());
                 }
-                
+
                 Log::warning('[SessionExpired-Middleware] Session expired for user after ' . ($now - $lastActivity) . ' seconds');
-                
+
                 // Redirect to login tanpa error message
                 // SweetAlert di client akan menampilkan pesan session expired
                 return redirect('/login');
             }
-            
+
             // UPDATE last_activity HANYA untuk real user activity
             // EXCLUDE AJAX monitoring call (/session/check-status) agar tidak refresh timeout
-            $isMonitoringRequest = $request->is('session/check-status') || 
-                                   $request->is('session/refresh') ||
-                                   ($request->isJson() && $request->path() === 'session/check-status');
-            
+            $isMonitoringRequest = $request->is('session/check-status') ||
+                $request->is('session/refresh') ||
+                ($request->isJson() && $request->path() === 'session/check-status');
+
             if (!$isMonitoringRequest) {
                 // Real user activity (page load, form submit, navigation, dll)
                 Session::put('last_activity', $now);

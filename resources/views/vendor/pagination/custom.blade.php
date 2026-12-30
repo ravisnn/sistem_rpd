@@ -1,71 +1,74 @@
 @if ($paginator->hasPages())
-    <ul class="pagination">
+    <nav class="flex flex-col items-center justify-center gap-2 border-t border-line px-1 py-3 text-center"
+        role="navigation" aria-label="Pagination">
+        <p class="text-sm text-muted">
+            Menampilkan
+            <span class="font-medium text-ink">{{ $paginator->firstItem() ?? 0 }}</span>
+            -
+            <span class="font-medium text-ink">{{ $paginator->lastItem() ?? 0 }}</span>
+            dari
+            <span class="font-medium text-ink">{{ number_format($paginator->total()) }}</span>
+            data
+        </p>
 
-        {{-- First Page --}}
-        @if ($paginator->onFirstPage())
-            <li class="disabled">
-                <span class="page-link" 
-                      style="background:#f7f7f7; color:#888; cursor:pointer;">
-                    First
+        <div class="flex flex-wrap items-center justify-center gap-1">
+            {{-- Previous --}}
+            @if ($paginator->onFirstPage())
+                <span class="pager-btn px-2 text-xs text-slate-300 cursor-not-allowed" aria-disabled="true">
+                    <x-icon name="chevron-right" :size="14" class="rotate-180" />
                 </span>
-            </li>
-        @else
-            <li><a class="page-link" href="{{ $paginator->url(1) }}">First</a></li>
-        @endif
-
-        {{-- Previous --}}
-        @if ($paginator->onFirstPage())
-            <li class="disabled">
-                <span class="page-link"
-                      style="background:#f7f7f7; color:#888; cursor:pointer;">
-                    &laquo;
-                </span>
-            </li>
-        @else
-            <li><a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev">&laquo;</a></li>
-        @endif
-
-        {{-- Numbering --}}
-        @php
-            $start = max($paginator->currentPage() - 2, 1);
-            $end = min($paginator->currentPage() + 2, $paginator->lastPage());
-            if ($start === 1) $end = min(5, $paginator->lastPage());
-            if ($end === $paginator->lastPage()) $start = max($end - 4, 1);
-        @endphp
-
-        @for ($page = $start; $page <= $end; $page++)
-            @if ($page == $paginator->currentPage())
-                <li class="active">
-                    <span class="page-link">{{ $page }}</span>
-                </li>
             @else
-                <li><a class="page-link" href="{{ $paginator->url($page) }}">{{ $page }}</a></li>
+                <a href="{{ $paginator->previousPageUrl() }}"
+                    class="pager-btn px-2 text-xs text-muted hover:bg-line-soft transition-colors" rel="prev"
+                    aria-label="Sebelumnya">
+                    <x-icon name="chevron-right" :size="14" class="rotate-180" />
+                </a>
             @endif
-        @endfor
 
-        {{-- Next --}}
-        @if ($paginator->hasMorePages())
-            <li><a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next">&raquo;</a></li>
-        @else
-            <li class="disabled">
-                <span class="page-link"
-                      style="background:#f7f7f7; color:#888; cursor:pointer;">
-                    &raquo;
+            {{-- Numbers --}}
+            @foreach ($elements as $element)
+                @if (is_string($element))
+                    <span class="pager-btn px-1 text-xs text-muted">{{ $element }}</span>
+                @endif
+
+                @if (is_array($element))
+                    @foreach ($element as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <span class="pager-btn bg-primary-600 px-2.5 text-xs font-semibold text-white"
+                                aria-current="page">{{ $page }}</span>
+                        @else
+                            <a href="{{ $url }}"
+                                class="pager-btn px-2.5 text-xs text-muted hover:bg-line-soft transition-colors">{{ $page }}</a>
+                        @endif
+                    @endforeach
+                @endif
+            @endforeach
+
+            {{-- Next --}}
+            @if ($paginator->hasMorePages())
+                <a href="{{ $paginator->nextPageUrl() }}"
+                    class="pager-btn px-2 text-xs text-muted hover:bg-line-soft transition-colors" rel="next"
+                    aria-label="Berikutnya">
+                    <x-icon name="chevron-right" :size="14" />
+                </a>
+            @else
+                <span class="pager-btn px-2 text-xs text-slate-300 cursor-not-allowed" aria-disabled="true">
+                    <x-icon name="chevron-right" :size="14" />
                 </span>
-            </li>
-        @endif
-
-        {{-- Last Page --}}
-        @if ($paginator->currentPage() == $paginator->lastPage())
-            <li class="disabled">
-                <span class="page-link"
-                      style="background:#f7f7f7; color:#888; cursor:pointer;">
-                    Last
-                </span>
-            </li>
-        @else
-            <li><a class="page-link" href="{{ $paginator->url($paginator->lastPage()) }}">Last</a></li>
-        @endif
-
-    </ul>
+            @endif
+        </div>
+    </nav>
+@else
+    <nav class="flex flex-col items-center justify-center gap-2 border-t border-line px-1 py-3 text-center"
+        role="navigation" aria-label="Pagination">
+        <p class="text-sm text-muted">
+            Menampilkan
+            <span class="font-medium text-ink">{{ $paginator->firstItem() ?? 0 }}</span>
+            -
+            <span class="font-medium text-ink">{{ $paginator->lastItem() ?? 0 }}</span>
+            dari
+            <span class="font-medium text-ink">{{ number_format($paginator->total()) }}</span>
+            data
+        </p>
+    </nav>
 @endif
