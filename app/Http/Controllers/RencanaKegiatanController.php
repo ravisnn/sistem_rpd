@@ -415,7 +415,7 @@ class RencanaKegiatanController extends Controller
         $pivotRows = DB::table('kegiatan_output')
             ->join('output', 'kegiatan_output.output_id', '=', 'output.id_output')
             ->join('kegiatan', 'kegiatan_output.kegiatan_id', '=', 'kegiatan.id_kegiatan')
-            ->select('outputs.kode as output_kode', 'kegiatans.kode as kegiatan_kode', 'kegiatan_output.akun_id', 'kegiatan_output.uraian_id')
+            ->select('output.kode as output_kode', 'kegiatan.kode as kegiatan_kode', 'kegiatan_output.akun_id', 'kegiatan_output.uraian_id')
             ->get();
 
         foreach ($pivotRows as $row) {
