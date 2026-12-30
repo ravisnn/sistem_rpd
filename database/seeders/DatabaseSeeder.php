@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             UraianSeeder::class,
             KegiatanSeeder::class,
             OutputSeeder::class,
+            KegiatanOutputSeeder::class,
         ]);
     if (Schema::hasTable('users')) {
             \App\Models\User::updateOrCreate([
