@@ -319,7 +319,7 @@ class RencanaKegiatanController extends Controller
             ->exists();
 
         if ($exists) {
-            return response()->json(['message' => 'Data duplikat: kombinasi kegiatan/output/akun/uraian/uraians sudah ada untuk tahun tersebut.'], 409);
+            return response()->json(['message' => 'Data dengan kegiatan, output, akun, dan uraian yang sama sudah tersimpan. Silakan periksa kembali atau ubah salah satu isian sebelum menyimpan.'], 409);
         }
 
         // Stamp created_at dengan tahun yang dipilih agar data langsung tampil
@@ -370,7 +370,7 @@ class RencanaKegiatanController extends Controller
             ->exists();
 
         if ($exists) {
-            return response()->json(['message' => 'Data duplikat: kombinasi kegiatan/output/akun/uraian/uraians sudah ada untuk tahun tersebut.'], 409);
+            return response()->json(['message' => 'Data dengan kegiatan, output, akun, dan uraian yang sama sudah tersimpan. Silakan periksa kembali atau ubah salah satu isian sebelum menyimpan.'], 409);
         }
 
         $rencana->update($data);

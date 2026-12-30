@@ -504,9 +504,9 @@ document.addEventListener("DOMContentLoaded", function () {
                                 .json()
                                 .then((j) => {
                                     Swal.fire(
-                                        "Gagal",
+                                        "Data Sudah Ada",
                                         j.message ||
-                                            "Data duplikat terdeteksi.",
+                                            "Data dengan kegiatan, output, akun, dan uraian yang sama sudah tersimpan. Silakan periksa kembali atau ubah salah satu isian sebelum menyimpan.",
                                         "warning",
                                     );
                                 })
@@ -515,17 +515,17 @@ document.addEventListener("DOMContentLoaded", function () {
                                         .text()
                                         .then((txt) =>
                                             Swal.fire(
-                                                "Gagal",
+                                                "Data Sudah Ada",
                                                 txt ||
-                                                    "Data duplikat terdeteksi.",
+                                                    "Data dengan kegiatan, output, akun, dan uraian yang sama sudah tersimpan. Silakan periksa kembali atau ubah salah satu isian sebelum menyimpan.",
                                                 "warning",
                                             ),
                                         );
                                 });
                         } catch (err) {
                             Swal.fire(
-                                "Gagal",
-                                "Data duplikat terdeteksi.",
+                                "Data Sudah Ada",
+                                "Data dengan kegiatan, output, akun, dan uraian yang sama sudah tersimpan. Silakan periksa kembali atau ubah salah satu isian sebelum menyimpan.",
                                 "warning",
                             );
                         }
