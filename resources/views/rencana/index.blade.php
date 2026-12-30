@@ -57,22 +57,22 @@
                         const mainPageTahun = @json($tahun ?? date('Y'));
                         const mainAllOutputs = @json($allOutputPairs);
                         const mainAllAkuns = @json(($allAkuns ?? $akuns)->map(fn($a) => [$a->id_akun, $a->kode . ' - ' . $a->nama]));
+                        // Triple [kegiatan, output, akun_id] dari data rencana asli — sama dengan filter rekapitulasi
+                        const mainKegOutAkuns = @json($rencanaAll->map(fn($r) => [$r->kegiatan, $r->output, $r->akun_id])->unique()->values());
 
-                        function rebuildMainAkunOptions(out) {
-                            const keg = mainKegiatanEl.value;
+                        function rebuildMainAkunOptions(keg, out) {
                             mainAkunEl.innerHTML = '';
                             const optAll = document.createElement('option');
                             optAll.value = '';
                             optAll.textContent = out ? 'Semua Sub Komponen' : 'Pilih Output dulu';
                             mainAkunEl.appendChild(optAll);
                             if (out) {
-                                const allowed = (keg && typeof outputMap !== 'undefined' && outputMap[out] && outputMap[out][
-                                        keg
-                                    ] && Array.isArray(outputMap[out][keg].akuns)) ?
-                                    outputMap[out][keg].akuns.map(Number) :
-                                    null;
+                                const idSet = new Set();
+                                mainKegOutAkuns.forEach(function(t) {
+                                    if (t[1] === out && (!keg || t[0] === keg)) idSet.add(String(t[2]));
+                                });
                                 mainAllAkuns.forEach(function(a) {
-                                    if (allowed && !allowed.includes(Number(a[0]))) return;
+                                    if (!idSet.has(String(a[0]))) return;
                                     const opt = document.createElement('option');
                                     opt.value = a[0];
                                     opt.textContent = a[1];
@@ -114,15 +114,15 @@
                             const lastOutput = "{{ $selectedOutput ?? request('output') }}";
                             mainOutputEl.value = (lastOutput && outputSet.has(lastOutput)) ? lastOutput : '';
                             mainOutputEl.disabled = !keg;
-                            rebuildMainAkunOptions(mainOutputEl.value);
+                            rebuildMainAkunOptions(keg, mainOutputEl.value);
                         });
 
                         mainOutputEl.addEventListener('change', function() {
-                            rebuildMainAkunOptions(this.value);
+                            rebuildMainAkunOptions(mainKegiatanEl.value, this.value);
                         });
 
                         // Sync sub komponen options on initial load (server-side may render unfiltered list)
-                        rebuildMainAkunOptions(mainOutputEl.value);
+                        rebuildMainAkunOptions(mainKegiatanEl.value, mainOutputEl.value);
 
                         function openMainFilter() {
                             mainFilterModal.classList.remove('hidden');
@@ -909,8 +909,21 @@
                                 Semua Sub Komponen
                             @endif
                         </option>
+                        @php
+                            $kegVal = $selectedKegiatan ?? request('kegiatan');
+                            $outVal = $selectedOutput ?? request('output');
+                            // Sub komponen yang benar-benar ada data rencananya untuk kegiatan+output terpilih
+                            $mainAllowedAkunIds = ($kegVal && $outVal)
+                                ? $rencanaAll
+                                    ->filter(fn($r) => (string) $r->kegiatan === (string) $kegVal
+                                        && (string) $r->output === (string) $outVal)
+                                    ->pluck('akun_id')
+                                    ->unique()
+                                    ->values()
+                                : collect();
+                        @endphp
                         @if (($selectedKegiatan ?? request('kegiatan')) && ($selectedOutput ?? request('output')))
-                            @foreach ($akuns as $akun)
+                            @foreach ($akuns->whereIn('id_akun', $mainAllowedAkunIds) as $akun)
                                 <option value="{{ $akun->id_akun }}" @if ((string) request('akun_id') === (string) $akun->id_akun) selected @endif>
                                     {{ $akun->kode }} - {{ $akun->nama }}</option>
                             @endforeach
