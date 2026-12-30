@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">Sistem RPD</h1>
   <p align="center">
-    Sistem perencanaan, realisasi, dan monitoring RPD — Pusdiklat APU-PPT PPATK
+    Sistem perencanaan, realisasi, dan monitoring RPD - Pusdiklat APU-PPT PPATK
   </p>
   <p align="center">
     <a href="https://laravel.com"><img src="https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white" alt="Laravel 12"></a>
